@@ -49,7 +49,7 @@
             </router-link>
           </div>
 
-          <div class="flex flex-col gap-1">
+          <div class="flex flex-col gap-1" style="display: none;">
             <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Landing Page</span>
             <router-link to="/kelola-faq" class="sidebar-link" :class="{ active: currentRoute === '/kelola-faq' }">
               <HelpCircle :size="16" />
@@ -62,7 +62,7 @@
             </router-link>
           </div>
 
-          <div class="flex flex-col gap-1">
+          <div class="flex flex-col gap-1" style="display: none;">
             <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Infrastruktur</span>
             <router-link to="/kesehatan-server" class="sidebar-link" :class="{ active: currentRoute === '/kesehatan-server' }">
               <Activity :size="16" />
