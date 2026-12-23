@@ -1,10 +1,10 @@
 <template>
   <div class="min-h-screen flex bg-background font-body text-text-primary antialiased">
-    <!-- Sidebar Navigasi Admin Sistem -->
-    <aside id="admin-sidebar" class="w-64 min-h-screen bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 shrink-0">
-      <div class="flex flex-col">
+    <!-- Sidebar Navigasi Admin Sistem (Fixed) -->
+    <aside id="admin-sidebar" class="w-64 fixed inset-y-0 left-0 z-40 bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 shrink-0">
+      <div class="flex flex-col h-full overflow-y-auto">
         <!-- macOS Window Controls & Brand -->
-        <div class="px-4 pt-4 pb-3 border-b border-surface/10 flex flex-col gap-4">
+        <div class="px-4 pt-4 pb-3 border-b border-surface/10 flex flex-col gap-3 shrink-0">
           <div class="flex items-center gap-1.5" aria-hidden="true">
             <span class="w-2.5 h-2.5 rounded-full bg-macos-close"></span>
             <span class="w-2.5 h-2.5 rounded-full bg-macos-minimize"></span>
@@ -17,16 +17,16 @@
             </div>
             <div class="min-w-0 flex flex-col">
               <span class="font-headline text-title-md text-on-secondary tracking-tight">SIMS Admin</span>
-              <span class="font-body text-label-sm text-accent truncate">Pusat Kendali Sistem</span>
+              <span class="font-body text-xs text-accent truncate">Pusat Kendali Sistem</span>
             </div>
           </div>
         </div>
 
         <!-- Grouped Menu -->
-        <nav class="px-3 py-4 flex flex-col gap-4">
+        <nav class="px-3 py-4 flex flex-col gap-4 flex-1">
           <!-- Kelompok 1: Operasional -->
           <div class="flex flex-col gap-1">
-            <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Operasional</span>
+            <span class="px-2 font-label text-xs text-text-muted uppercase tracking-wider mb-1">Operasional</span>
             
             <router-link to="/dashboard" class="w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors text-left text-sm font-medium" :class="currentRoute === '/dashboard' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'">
               <span class="flex items-center gap-3">
@@ -70,30 +70,30 @@
       </div>
 
       <!-- Sidebar Footer: Profile & Logout -->
-      <div class="p-4 border-t border-surface/10 flex flex-col gap-3">
+      <div class="p-3 border-t border-surface/10 flex flex-col gap-2.5 bg-secondary shrink-0">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-full bg-accent text-on-accent flex items-center justify-center font-bold text-xs shrink-0">
             {{ adminInitials }}
           </div>
           <div class="min-w-0 flex-1">
-            <p class="font-label text-sm text-on-secondary truncate">{{ adminName }}</p>
-            <p class="font-body text-xs text-border-strong truncate">{{ adminRole }}</p>
+            <p class="font-label text-xs text-on-secondary truncate font-semibold">{{ adminName }}</p>
+            <p class="font-body text-[11px] text-border-strong truncate">{{ adminRole }}</p>
           </div>
         </div>
-        <button @click="handleLogout" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-surface/10 text-border-strong hover:text-on-secondary hover:bg-surface/15 text-xs font-semibold transition-colors">
+        <button @click="handleLogout" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-surface/10 text-border-strong hover:text-on-secondary hover:bg-surface/15 text-xs font-semibold transition-colors">
           <LogOut :size="14" />
           <span>Keluar Sesi</span>
         </button>
       </div>
     </aside>
 
-    <!-- Main Workspace -->
-    <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Main Workspace (ml-64 to compensate for fixed sidebar) -->
+    <div class="flex-1 ml-64 min-w-0 flex flex-col">
       <!-- Sticky Topbar -->
-      <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-6 py-4 flex items-center justify-between gap-4">
+      <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-border px-6 py-3.5 flex items-center justify-between gap-4">
         <div class="flex flex-col">
-          <h1 class="font-headline text-title-lg text-text-primary">{{ pageTitle }}</h1>
-          <p class="font-body text-body-sm text-text-secondary">Pusat Kendali &amp; Administrasi Sistem SIMS</p>
+          <h1 class="font-headline text-base lg:text-lg font-bold text-text-primary">{{ pageTitle }}</h1>
+          <p class="font-body text-xs text-text-secondary">Pusat Kendali &amp; Administrasi Sistem SIMS</p>
         </div>
         <div class="flex items-center gap-3">
           <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-success-soft text-on-success-soft text-xs font-medium">
@@ -103,8 +103,8 @@
         </div>
       </header>
 
-      <!-- Content Area -->
-      <main class="flex-1 p-6 overflow-y-auto bg-background">
+      <!-- Content Area with comfortable padding and font readability -->
+      <main class="flex-1 p-6 lg:p-8 overflow-y-auto bg-background text-sm leading-relaxed">
         <slot />
       </main>
     </div>
