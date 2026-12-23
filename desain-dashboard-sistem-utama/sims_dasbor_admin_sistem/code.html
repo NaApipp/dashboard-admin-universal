@@ -1,0 +1,749 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMS — Dasbor Admin Sistem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFF6FF',
+        'on-primary-soft': '#1E40AF',
+        'secondary': '#0F172A',
+        'on-secondary': '#FFFFFF',
+        'accent': '#38BDF8',
+        'on-accent': '#082F49',
+        'accent-soft': '#E0F2FE',
+        'on-accent-soft': '#0369A1',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'surface-glass': '#F8FAFC',
+        'border': '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        'text-primary': '#0F172A',
+        'text-secondary': '#64748B',
+        'text-muted': '#94A3B8',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#92400E',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'macos-close': '#FF5F57',
+        'macos-minimize': '#FEBC2E',
+        'macos-maximize': '#28C840',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '16px',
+        '2xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.7px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'surface-enter': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased selection:bg-primary-soft selection:text-on-primary-soft">
+
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sidebar Navigasi Admin Sistem -->
+    <aside id="admin-sidebar" aria-label="Navigasi Dasbor Admin Sistem" class="w-64 min-h-[1024px] bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- macOS Window Controls & Brand -->
+        <div class="px-gutter-md pt-gutter-md pb-gutter-sm border-b border-surface/10 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full bg-macos-close"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-macos-minimize"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-macos-maximize"></span>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-md bg-accent text-on-accent flex items-center justify-center shrink-0 shadow-sm">
+              <i data-lucide="terminal" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <span class="font-headline text-title-md text-on-secondary tracking-tight" data-design-text-token="title-md">SIMS Admin</span>
+              <span class="font-body text-label-sm text-accent truncate" data-design-text-token="label-sm">Pusat Kendali Sistem</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grouped Menu -->
+        <nav class="px-gutter-sm py-gutter-md flex flex-col gap-gutter-md">
+          <!-- Kelompok 1: Utama -->
+          <div class="flex flex-col gap-1">
+            <span class="px-gutter-sm font-label text-label-sm text-text-muted uppercase tracking-wider">Operasional</span>
+            <a href="../sims-admin-sistem-dashboard/SimsAdminSistemDashboard.html" aria-current="page" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md bg-primary text-on-primary transition-colors duration-state-change text-left">
+              <span class="flex items-center gap-gutter-sm">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Ringkasan</span>
+              </span>
+            </a>
+            <a href="../sims-admin-sistem-konsultasi/SimsAdminSistemKonsultasi.html" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 hover:text-on-secondary transition-colors duration-state-change text-left">
+              <span class="flex items-center gap-gutter-sm">
+                <i data-lucide="inbox" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Konsultasi Masuk</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-accent/20 text-accent font-mono text-mono-sm tabular-nums">5</span>
+            </a>
+            <a href="../sims-admin-sistem-mitra/SimsAdminSistemMitra.html" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 hover:text-on-secondary transition-colors duration-state-change text-left">
+              <span class="flex items-center gap-gutter-sm">
+                <i data-lucide="building-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Mitra Sekolah</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-surface/10 text-border-strong font-mono text-mono-sm tabular-nums">142</span>
+            </a>
+            <a href="../sims-admin-sistem-mitra-invois/SimsAdminSistemMitraInvois.html" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 hover:text-on-secondary transition-colors duration-state-change text-left">
+              <span class="flex items-center gap-gutter-sm">
+                <i data-lucide="plus-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Tambah Mitra &amp; Fitur</span>
+              </span>
+            </a>
+            <a href="../sims-admin-sistem-invois/SimsAdminSistemInvois.html" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 hover:text-on-secondary transition-colors duration-state-change text-left">
+              <span class="flex items-center gap-gutter-sm">
+                <i data-lucide="receipt" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Invois &amp; Tagihan</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-mono text-mono-sm tabular-nums">3</span>
+            </a>
+          </div>
+
+          <!-- Kelompok 2: Landing Page -->
+          <div class="flex flex-col gap-1">
+            <span class="px-gutter-sm font-label text-label-sm text-text-muted uppercase tracking-wider">Landing Page</span>
+            <a href="../sims-admin-sistem-faq/SimsAdminSistemFaq.html" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 hover:text-on-secondary transition-colors duration-state-change text-left">
+              <span class="flex items-center gap-gutter-sm">
+                <i data-lucide="help-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Kelola FAQ</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-surface/10 text-border-strong font-mono text-mono-sm tabular-nums">5</span>
+            </a>
+            <a href="../sims-admin-sistem-konten/SimsAdminSistemKonten.html" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 hover:text-on-secondary transition-colors duration-state-change text-left">
+              <span class="flex items-center gap-gutter-sm">
+                <i data-lucide="globe" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Konten &amp; Mitra</span>
+              </span>
+            </a>
+          </div>
+
+          <!-- Kelompok 3: Infrastruktur -->
+          <div class="flex flex-col gap-1">
+            <span class="px-gutter-sm font-label text-label-sm text-text-muted uppercase tracking-wider">Sistem</span>
+            <a href="../sims-admin-sistem-server/SimsAdminSistemServer.html" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 hover:text-on-secondary transition-colors duration-state-change text-left">
+              <span class="flex items-center gap-gutter-sm">
+                <i data-lucide="activity" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Kesehatan Server</span>
+              </span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Profile & Logout -->
+      <div class="p-gutter-md border-t border-surface/10 flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-accent text-on-accent flex items-center justify-center font-label text-label-sm shrink-0">
+            AR
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-sm text-on-secondary truncate">Arif Rahman</p>
+            <p class="font-body text-label-sm text-border-strong truncate">Admin Sistem</p>
+          </div>
+        </div>
+        <a href="../sims-admin-sistem-login/SimsAdminSistemLogin.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-surface/10 text-border-strong hover:text-on-secondary hover:bg-surface/15 font-label text-label-sm transition-colors duration-state-change">
+          <i data-lucide="log-out" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span>Keluar Sesi</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Topbar -->
+      <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col">
+          <h1 id="page-title" class="font-headline text-title-lg text-text-primary">Ringkasan Admin Sistem</h1>
+          <p class="font-body text-label-sm text-text-secondary">Pantau sekolah aktif, permintaan konsultasi landing page, dan status sistem.</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-success inline-block"></span>
+            Production • 99,98% Uptime
+          </span>
+          <a href="../sims-landing-page/SimsLandingPage.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface text-text-primary border border-border hover:bg-surface-subtle font-label text-label-sm transition-colors duration-state-change">
+            <i data-lucide="external-link" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span>Landing Page</span>
+          </a>
+          <a href="../sims-admin-sistem-mitra-invois/SimsAdminSistemMitraInvois.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-primary text-on-primary shadow-sm hover:opacity-95 font-label text-label-sm transition-colors duration-state-change">
+            <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span>Tambah Mitra &amp; Invois</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
+
+        <!-- TAB 1: RINGKASAN -->
+        <section id="panel-ringkasan" class="admin-panel flex flex-col gap-gutter-lg">
+
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">Total Sekolah</span>
+                <span class="w-8 h-8 rounded-md bg-primary-soft text-primary flex items-center justify-center">
+                  <i data-lucide="building-2" class="w-4 h-4" aria-hidden="true"></i>
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="font-headline text-headline-lg-mobile text-text-primary tabular-nums">142</span>
+                <span class="font-label text-label-sm text-success tabular-nums">+12 bulan ini</span>
+              </div>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">Konsultasi Baru</span>
+                <span class="w-8 h-8 rounded-md bg-accent-soft text-on-accent-soft flex items-center justify-center">
+                  <i data-lucide="inbox" class="w-4 h-4" aria-hidden="true"></i>
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="font-headline text-headline-lg-mobile text-text-primary tabular-nums">5</span>
+                <span class="font-label text-label-sm text-warning tabular-nums">2 belum dihubungi</span>
+              </div>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">Sekolah Uji Coba</span>
+                <span class="w-8 h-8 rounded-md bg-warning-soft text-on-warning-soft flex items-center justify-center">
+                  <i data-lucide="clock" class="w-4 h-4" aria-hidden="true"></i>
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="font-headline text-headline-lg-mobile text-text-primary tabular-nums">19</span>
+                <span class="font-label text-label-sm text-text-secondary tabular-nums">4 berakhir &lt;7 hari</span>
+              </div>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">FAQ Aktif Landing Page</span>
+                <span class="w-8 h-8 rounded-md bg-surface-subtle text-on-surface-subtle flex items-center justify-center">
+                  <i data-lucide="help-circle" class="w-4 h-4" aria-hidden="true"></i>
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="font-headline text-headline-lg-mobile text-text-primary tabular-nums">5</span>
+                <span class="font-label text-label-sm text-primary">Tersinkron</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Grid 2 Kolom: Permintaan Konsultasi & Status Sistem -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+            <!-- Permintaan Konsultasi Terbaru -->
+            <div class="lg:col-span-7 bg-surface border border-border rounded-xl shadow-sm overflow-hidden">
+              <div class="px-gutter-lg py-gutter-md border-b border-border flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-headline text-title-md text-text-primary">Permintaan Konsultasi Landing Page</h2>
+                  <p class="font-body text-label-sm text-text-secondary">Pengajuan demo dan konsultasi terbaru dari calon sekolah mitra.</p>
+                </div>
+                <button type="button" data-jump="konsultasi" class="shrink-0 whitespace-nowrap font-label text-label-sm text-primary hover:underline cursor-pointer">
+                  Lihat Semua
+                </button>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-border bg-surface-subtle/60">
+                      <th class="px-gutter-lg py-2.5 font-label text-label-sm text-text-secondary">Sekolah &amp; PIC</th>
+                      <th class="px-gutter-md py-2.5 font-label text-label-sm text-text-secondary">Jenjang</th>
+                      <th class="px-gutter-md py-2.5 font-label text-label-sm text-text-secondary">Status</th>
+                      <th class="px-gutter-lg py-2.5 font-label text-label-sm text-text-secondary text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border">
+                    <tr class="hover:bg-surface-subtle/40 transition-colors">
+                      <td class="px-gutter-lg py-3">
+                        <p class="font-label text-label-md text-text-primary">SMA Bina Bangsa</p>
+                        <p class="font-body text-label-sm text-text-secondary">Dra. Ratna Sari • 0812-3344-9901</p>
+                      </td>
+                      <td class="px-gutter-md py-3 font-body text-body-sm text-text-secondary">SMA</td>
+                      <td class="px-gutter-md py-3">
+                        <span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Baru</span>
+                      </td>
+                      <td class="px-gutter-lg py-3 text-right">
+                        <button type="button" class="px-2.5 py-1 rounded-md bg-primary-soft text-on-primary-soft font-label text-label-sm hover:opacity-90 cursor-pointer">Jadwalkan</button>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-surface-subtle/40 transition-colors">
+                      <td class="px-gutter-lg py-3">
+                        <p class="font-label text-label-md text-text-primary">SMP Harapan Mulia</p>
+                        <p class="font-body text-label-sm text-text-secondary">Budi Santoso, M.Pd • 0813-9988-1122</p>
+                      </td>
+                      <td class="px-gutter-md py-3 font-body text-body-sm text-text-secondary">SMP</td>
+                      <td class="px-gutter-md py-3">
+                        <span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">Dijadwalkan</span>
+                      </td>
+                      <td class="px-gutter-lg py-3 text-right">
+                        <button type="button" class="px-2.5 py-1 rounded-md bg-surface-subtle text-on-surface-subtle font-label text-label-sm hover:text-text-primary cursor-pointer">Detail</button>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-surface-subtle/40 transition-colors">
+                      <td class="px-gutter-lg py-3">
+                        <p class="font-label text-label-md text-text-primary">SMK Negeri 3 Mandiri</p>
+                        <p class="font-body text-label-sm text-text-secondary">H. Ahmad Fauzi • 0852-7766-4410</p>
+                      </td>
+                      <td class="px-gutter-md py-3 font-body text-body-sm text-text-secondary">SMK</td>
+                      <td class="px-gutter-md py-3">
+                        <span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Uji Coba Aktif</span>
+                      </td>
+                      <td class="px-gutter-lg py-3 text-right">
+                        <button type="button" class="px-2.5 py-1 rounded-md bg-surface-subtle text-on-surface-subtle font-label text-label-sm hover:text-text-primary cursor-pointer">Pantau</button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Kesehatan Server & Kontrol Landing Page -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+              <div class="bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-headline text-title-md text-text-primary">Status Layanan Inti</h2>
+                  <span class="font-mono text-mono-sm text-success">Semua Normal</span>
+                </div>
+                <div class="divide-y divide-border">
+                  <div class="py-2.5 flex items-center justify-between">
+                    <span class="font-body text-body-sm text-text-primary">Landing Page Publik</span>
+                    <span class="font-mono text-mono-sm text-success">Aktif • v4.2</span>
+                  </div>
+                  <div class="py-2.5 flex items-center justify-between">
+                    <span class="font-body text-body-sm text-text-primary">API Gateway &amp; Auth</span>
+                    <span class="font-mono text-mono-sm text-text-secondary tabular-nums">18 ms</span>
+                  </div>
+                  <div class="py-2.5 flex items-center justify-between">
+                    <span class="font-body text-body-sm text-text-primary">Database Cluster</span>
+                    <span class="font-mono text-mono-sm text-success">Optimal</span>
+                  </div>
+                  <div class="py-2.5 flex items-center justify-between">
+                    <span class="font-body text-body-sm text-text-primary">Backup Otomatis Harian</span>
+                    <span class="font-mono text-mono-sm text-text-secondary tabular-nums">03:00 WIB</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ringkasan Sekolah Trial Segera Berakhir -->
+              <div class="bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-headline text-title-md text-text-primary">Uji Coba Berakhir &lt; 7 Hari</h2>
+                  <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">4 Sekolah</span>
+                </div>
+                <div class="divide-y divide-border">
+                  <div class="py-2 flex items-center justify-between gap-2">
+                    <div>
+                      <p class="font-label text-label-sm text-text-primary">SMA Kartika Wijaya</p>
+                      <p class="font-body text-label-sm text-text-secondary">Paket Standar</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-mono text-mono-sm">2 hari</span>
+                  </div>
+                  <div class="py-2 flex items-center justify-between gap-2">
+                    <div>
+                      <p class="font-label text-label-sm text-text-primary">SMPIT Al-Madinah</p>
+                      <p class="font-body text-label-sm text-text-secondary">Paket Lengkap</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-mono text-mono-sm">3 hari</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TAB 2: KONSULTASI MASUK -->
+        <section id="panel-konsultasi" hidden class="admin-panel bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-gutter-sm border-b border-border">
+            <div>
+              <h2 class="font-headline text-title-lg text-text-primary">Daftar Permintaan Konsultasi &amp; Demo</h2>
+              <p class="font-body text-body-sm text-text-secondary">Data masuk langsung dari formulir konsultasi pada landing page SIMS.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">5 Pengajuan Aktif</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border bg-surface-subtle/60">
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary">Sekolah &amp; PIC</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary">Catatan Kebutuhan</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary">Status</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr>
+                  <td class="px-4 py-3">
+                    <p class="font-label text-label-md text-text-primary">SMA Bina Bangsa (SMA)</p>
+                    <p class="font-body text-label-sm text-text-secondary">Dra. Ratna Sari • 0812-3344-9901</p>
+                  </td>
+                  <td class="px-4 py-3 font-body text-body-sm text-text-secondary">Butuh migrasi Dapodik untuk 980 siswa.</td>
+                  <td class="px-4 py-3"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Baru</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="../sims-admin-sistem-mitra-invois/SimsAdminSistemMitraInvois.html" class="inline-block whitespace-nowrap px-3 py-1.5 rounded-md bg-primary text-on-primary font-label text-label-sm">Daftarkan Mitra</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3">
+                    <p class="font-label text-label-md text-text-primary">SMP Harapan Mulia (SMP)</p>
+                    <p class="font-body text-label-sm text-text-secondary">Budi Santoso, M.Pd • 0813-9988-1122</p>
+                  </td>
+                  <td class="px-4 py-3 font-body text-body-sm text-text-secondary">Menjadwalkan demo untuk Kepala Sekolah &amp; TU.</td>
+                  <td class="px-4 py-3"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">Dijadwalkan</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <button type="button" class="px-3 py-1.5 rounded-md bg-surface-subtle text-on-surface-subtle font-label text-label-sm cursor-pointer">Besok 10:00</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: MITRA SEKOLAH -->
+        <section id="panel-sekolah" hidden class="admin-panel bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-gutter-sm border-b border-border">
+            <div>
+              <h2 class="font-headline text-title-lg text-text-primary">Mitra Sekolah Terdaftar (142 Institusi)</h2>
+              <p class="font-body text-body-sm text-text-secondary">114 Aktif • 19 Uji Coba • 9 Nonaktif — lengkap dengan modul custom masing-masing sekolah.</p>
+            </div>
+            <a href="../sims-admin-sistem-mitra-invois/SimsAdminSistemMitraInvois.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-primary text-on-primary font-label text-label-sm">
+              <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span>Tambah Mitra Sekolah</span>
+            </a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border bg-surface-subtle/60">
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary">Sekolah &amp; NPSN</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary">Modul Custom Aktif</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary">Status</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr>
+                  <td class="px-4 py-3">
+                    <p class="font-label text-label-md text-text-primary">SMA Negeri 1 Nusantara</p>
+                    <p class="font-body text-label-sm text-text-secondary">NPSN 20104512 • 1.428 Siswa</p>
+                  </td>
+                  <td class="px-4 py-3 font-body text-body-sm text-text-secondary">Data Induk, Jadwal, Absensi, Rapor, Portal Mobile</td>
+                  <td class="px-4 py-3"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Aktif</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="../sims-admin-sistem-mitra-invois/SimsAdminSistemMitraInvois.html" class="font-label text-label-sm text-primary hover:underline">Atur Fitur</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3">
+                    <p class="font-label text-label-md text-text-primary">SMK Telkom Harapan</p>
+                    <p class="font-body text-label-sm text-text-secondary">NPSN 20219834 • 1.120 Siswa</p>
+                  </td>
+                  <td class="px-4 py-3 font-body text-body-sm text-text-secondary">Data Induk, Jadwal, Absensi, Rapor</td>
+                  <td class="px-4 py-3"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Aktif</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="../sims-admin-sistem-mitra-invois/SimsAdminSistemMitraInvois.html" class="font-label text-label-sm text-primary hover:underline">Atur Fitur</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3">
+                    <p class="font-label text-label-md text-text-primary">SMA Kartika Wijaya</p>
+                    <p class="font-body text-label-sm text-text-secondary">NPSN 20531120 • 640 Siswa</p>
+                  </td>
+                  <td class="px-4 py-3 font-body text-body-sm text-text-secondary">Data Induk, Absensi, Migrasi Dapodik</td>
+                  <td class="px-4 py-3"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Uji Coba (2h)</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="../sims-admin-sistem-mitra-invois/SimsAdminSistemMitraInvois.html" class="font-label text-label-sm text-primary hover:underline">Terbitkan Invois</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: INVOIS & TAGIHAN -->
+        <section id="panel-invois" hidden class="admin-panel bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-gutter-sm border-b border-border">
+            <div>
+              <h2 class="font-headline text-title-lg text-text-primary">Invois &amp; Tagihan Mitra Sekolah</h2>
+              <p class="font-body text-body-sm text-text-secondary">Pantau status pembayaran langganan modul custom sekolah mitra.</p>
+            </div>
+            <a href="../sims-admin-sistem-mitra-invois/SimsAdminSistemMitraInvois.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-primary text-on-primary font-label text-label-sm">
+              <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span>Buat Invois Baru</span>
+            </a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border bg-surface-subtle/60">
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary">No. Invois</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary">Mitra Sekolah</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary">Total Tagihan</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary">Jatuh Tempo</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary">Status</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-text-secondary text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-text-primary">INV/SIMS/2026/12/0142</td>
+                  <td class="px-4 py-3 font-label text-label-md text-text-primary">SMA Bina Bangsa</td>
+                  <td class="px-4 py-3 font-mono text-body-sm text-text-primary tabular-nums">Rp 10.178.700</td>
+                  <td class="px-4 py-3 font-mono text-body-sm text-text-secondary tabular-nums">06 Jan 2027</td>
+                  <td class="px-4 py-3"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Menunggu Bayar</span></td>
+                  <td class="px-4 py-3 text-right"><button type="button" class="font-label text-label-sm text-primary hover:underline cursor-pointer">Kirim Pengingat</button></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-text-primary">INV/SIMS/2026/12/0141</td>
+                  <td class="px-4 py-3 font-label text-label-md text-text-primary">SMK Telkom Harapan</td>
+                  <td class="px-4 py-3 font-mono text-body-sm text-text-primary tabular-nums">Rp 9.623.700</td>
+                  <td class="px-4 py-3 font-mono text-body-sm text-text-secondary tabular-nums">20 Des 2026</td>
+                  <td class="px-4 py-3"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Lunas</span></td>
+                  <td class="px-4 py-3 text-right"><button type="button" class="font-label text-label-sm text-text-secondary hover:text-text-primary cursor-pointer">Unduh PDF</button></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-text-primary">INV/SIMS/2026/12/0139</td>
+                  <td class="px-4 py-3 font-label text-label-md text-text-primary">SMA Negeri 1 Nusantara</td>
+                  <td class="px-4 py-3 font-mono text-body-sm text-text-primary tabular-nums">Rp 11.888.100</td>
+                  <td class="px-4 py-3 font-mono text-body-sm text-text-secondary tabular-nums">15 Des 2026</td>
+                  <td class="px-4 py-3"><span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Lunas</span></td>
+                  <td class="px-4 py-3 text-right"><button type="button" class="font-label text-label-sm text-text-secondary hover:text-text-primary cursor-pointer">Unduh PDF</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: KELOLA FAQ -->
+        <section id="panel-faq" hidden class="admin-panel bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-gutter-sm border-b border-border">
+            <div>
+              <h2 class="font-headline text-title-lg text-text-primary">Kelola FAQ Landing Page (5 Pertanyaan Inti)</h2>
+              <p class="font-body text-body-sm text-text-secondary">Pertanyaan yang tampil di bagian FAQ halaman utama SIMS.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Tersinkron ke Landing Page</span>
+          </div>
+          <div class="divide-y divide-border">
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-text-primary">1. Apa itu SIMS dan siapa saja yang menggunakannya?</span>
+              <span class="px-2 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-sm">Umum</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-text-primary">2. Modul apa saja yang tersedia di SIMS?</span>
+              <span class="px-2 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-sm">Fitur &amp; Data</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-text-primary">3. Apakah data Dapodik yang sudah ada bisa dipindahkan?</span>
+              <span class="px-2 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-sm">Fitur &amp; Data</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-text-primary">4. Apakah tersedia uji coba gratis dan demo sistem?</span>
+              <span class="px-2 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-sm">Uji Coba &amp; Demo</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-text-primary">5. Bagaimana cara mulai menggunakan SIMS di sekolah kami?</span>
+              <span class="px-2 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-sm">Uji Coba &amp; Demo</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: KONTEN & MITRA -->
+        <section id="panel-konten" hidden class="admin-panel bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="pb-gutter-sm border-b border-border">
+            <h2 class="font-headline text-title-lg text-text-primary">Konten &amp; Sekolah Mitra Landing Page</h2>
+            <p class="font-body text-body-sm text-text-secondary">Versi aktif: SIMS Desktop Experience 4.2 • 320+ sekolah dan yayasan pendidikan di Indonesia.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <div class="p-4 rounded-lg border border-border bg-background flex flex-col gap-1">
+              <span class="font-label text-label-sm text-text-secondary">Badge Versi Hero</span>
+              <span class="font-label text-label-md text-text-primary">SIMS Desktop Experience 4.2</span>
+            </div>
+            <div class="p-4 rounded-lg border border-border bg-background flex flex-col gap-1">
+              <span class="font-label text-label-sm text-text-secondary">Mitra Unggulan Tampil</span>
+              <span class="font-label text-label-md text-text-primary">5 Sekolah Mitra di Bar Kepercayaan</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: KESEHATAN SERVER -->
+        <section id="panel-kesehatan" hidden class="admin-panel bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="pb-gutter-sm border-b border-border">
+            <h2 class="font-headline text-title-lg text-text-primary">Kesehatan Server &amp; Log Audit</h2>
+            <p class="font-body text-body-sm text-text-secondary">Seluruh layanan berjalan normal dengan uptime 99,98% dalam 30 hari terakhir.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div class="p-4 rounded-lg border border-border bg-background">
+              <p class="font-label text-label-sm text-text-secondary">Latensi API</p>
+              <p class="font-headline text-title-lg text-success font-mono tabular-nums">18 ms</p>
+            </div>
+            <div class="p-4 rounded-lg border border-border bg-background">
+              <p class="font-label text-label-sm text-text-secondary">Database Cluster</p>
+              <p class="font-headline text-title-lg text-text-primary">Optimal (42% CPU)</p>
+            </div>
+            <div class="p-4 rounded-lg border border-border bg-background">
+              <p class="font-label text-label-sm text-text-secondary">Backup Terakhir</p>
+              <p class="font-headline text-title-lg text-text-primary font-mono tabular-nums">03:00 WIB</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+
+      const navBtns = document.querySelectorAll('.admin-nav-btn');
+      const panels = document.querySelectorAll('.admin-panel');
+      const pageTitle = document.getElementById('page-title');
+
+      const titleMap = {
+        ringkasan: 'Ringkasan Admin Sistem',
+        konsultasi: 'Konsultasi Masuk dari Landing Page',
+        sekolah: 'Mitra Sekolah Terdaftar',
+        invois: 'Invois & Tagihan Mitra Sekolah',
+        faq: 'Kelola FAQ Landing Page',
+        konten: 'Konten & Mitra Landing Page',
+        kesehatan: 'Kesehatan Server & Audit'
+      };
+
+      function switchTab(tabKey) {
+        if (!document.getElementById('panel-' + tabKey)) return;
+        navBtns.forEach((btn) => {
+          const isActive = btn.getAttribute('data-tab') === tabKey;
+          btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+          if (isActive) {
+            btn.classList.add('bg-primary', 'text-on-primary');
+            btn.classList.remove('text-border-strong', 'hover:bg-surface/10', 'hover:text-on-secondary');
+          } else {
+            btn.classList.remove('bg-primary', 'text-on-primary');
+            btn.classList.add('text-border-strong', 'hover:bg-surface/10', 'hover:text-on-secondary');
+          }
+        });
+
+        panels.forEach((panel) => {
+          panel.hidden = panel.id !== 'panel-' + tabKey;
+        });
+
+        if (pageTitle && titleMap[tabKey]) {
+          pageTitle.textContent = titleMap[tabKey];
+        }
+      }
+
+      navBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      document.querySelectorAll('[data-jump]').forEach((el) => {
+        el.addEventListener('click', () => {
+          switchTab(el.getAttribute('data-jump'));
+        });
+      });
+
+      const initialHash = window.location.hash ? window.location.hash.replace('#', '') : '';
+      if (initialHash && titleMap[initialHash]) {
+        switchTab(initialHash);
+      }
+    });
+  </script>
+
+
+</body></html>

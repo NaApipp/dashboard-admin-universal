@@ -1,0 +1,94 @@
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import api from '../services/api'
+
+export const useAuthStore = defineStore('auth', () => {
+  const token = ref(sessionStorage.getItem('sims_admin_token') || null)
+  const profile = ref(JSON.parse(sessionStorage.getItem('sims_admin_profile') || 'null'))
+  const isLoading = ref(false)
+  const errorMessage = ref('')
+
+  const isAuthenticated = computed(() => !!token.value)
+  const adminName = computed(() => profile.value?.name || profile.value?.nama || 'Administrator SIMS')
+  const adminEmail = computed(() => profile.value?.email || 'admin@sims.id')
+  const adminRole = computed(() => profile.value?.role || 'Super Admin')
+
+  async function login(credentials) {
+    isLoading.value = true
+    errorMessage.value = ''
+    try {
+      const response = await api.login(credentials)
+      
+      // Strict API Response Validation
+      const authToken = response.data?.token || response.data?.access_token || response.data?.data?.token
+      const adminData = response.data?.user || response.data?.admin || response.data?.profile || response.data?.data
+
+      if (!authToken) {
+        throw new Error('Token autentikasi tidak valid dari server.')
+      }
+
+      token.value = authToken
+      profile.value = adminData || {
+        name: credentials.username || 'Administrator SIMS',
+        email: 'admin@sims.id',
+        role: 'Super Admin'
+      }
+
+      sessionStorage.setItem('sims_admin_token', authToken)
+      sessionStorage.setItem('sims_admin_auth', 'true')
+      sessionStorage.setItem('sims_admin_profile', JSON.stringify(profile.value))
+
+      return { success: true }
+    } catch (error) {
+      const errMessage = error.response?.data?.message || error.message || 'Username atau password salah.'
+      errorMessage.value = errMessage
+      return { success: false, message: errMessage }
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function fetchProfile() {
+    if (!token.value) return
+    try {
+      const response = await api.getProfile()
+      if (response.data) {
+        const userProfile = response.data?.user || response.data?.profile || response.data
+        profile.value = userProfile
+        sessionStorage.setItem('sims_admin_profile', JSON.stringify(userProfile))
+      }
+    } catch (error) {
+      // If token expired or invalid, trigger logout
+      if (error.response && error.response.status === 401) {
+        logout()
+      }
+    }
+  }
+
+  async function logout() {
+    try {
+      await api.logout()
+    } catch (e) {
+      // ignore network errors on logout
+    }
+    token.value = null
+    profile.value = null
+    sessionStorage.removeItem('sims_admin_token')
+    sessionStorage.removeItem('sims_admin_auth')
+    sessionStorage.removeItem('sims_admin_profile')
+  }
+
+  return {
+    token,
+    profile,
+    isLoading,
+    errorMessage,
+    isAuthenticated,
+    adminName,
+    adminEmail,
+    adminRole,
+    login,
+    fetchProfile,
+    logout
+  }
+})
