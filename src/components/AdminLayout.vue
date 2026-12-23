@@ -1,16 +1,17 @@
 <template>
   <div class="min-h-screen flex bg-background">
-    <!-- Sidebar -->
-    <aside class="w-64 min-h-screen bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 shrink-0">
+    <!-- Sidebar Navigasi Admin Sistem -->
+    <aside id="admin-sidebar" aria-label="Navigasi Dasbor Admin Sistem" class="w-64 min-h-screen bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 shrink-0">
       <div class="flex flex-col">
-        <div class="px-4 pt-4 pb-3 border-b border-surface/10 flex flex-col gap-4">
+        <!-- macOS Window Controls & Brand -->
+        <div class="px-gutter-md pt-gutter-md pb-gutter-sm border-b border-surface/10 flex flex-col gap-gutter-md">
           <div class="flex items-center gap-1.5" aria-hidden="true">
             <span class="w-2.5 h-2.5 rounded-full bg-macos-close"></span>
             <span class="w-2.5 h-2.5 rounded-full bg-macos-minimize"></span>
             <span class="w-2.5 h-2.5 rounded-full bg-macos-maximize"></span>
           </div>
 
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-gutter-sm">
             <div class="w-9 h-9 rounded-md bg-accent text-on-accent flex items-center justify-center shrink-0 shadow-sm">
               <Terminal :size="20" />
             </div>
@@ -21,53 +22,70 @@
           </div>
         </div>
 
-        <nav class="px-3 py-4 flex flex-col gap-4">
+        <!-- Grouped Menu -->
+        <nav class="px-gutter-sm py-gutter-md flex flex-col gap-gutter-md">
+          <!-- Kelompok 1: Utama -->
           <div class="flex flex-col gap-1">
-            <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Operasional</span>
-            <router-link to="/dashboard" class="sidebar-link" :class="{ active: currentRoute === '/dashboard' }">
-              <LayoutDashboard :size="16" />
-              <span>Ringkasan</span>
+            <span class="px-gutter-sm font-label text-label-sm text-text-muted uppercase tracking-wider">Operasional</span>
+            
+            <router-link to="/dashboard" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md transition-colors duration-state-change text-left" :class="currentRoute === '/dashboard' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'">
+              <span class="flex items-center gap-gutter-sm">
+                <LayoutDashboard :size="16" class="shrink-0" />
+                <span class="font-label text-label-md">Ringkasan</span>
+              </span>
             </router-link>
-            <router-link to="/konsultasi" class="sidebar-link" :class="{ active: currentRoute === '/konsultasi' }">
-              <Inbox :size="16" />
-              <span>Konsultasi Masuk</span>
-              <span class="ml-auto px-2 py-0.5 rounded-full bg-accent/20 text-accent font-mono text-xs">5</span>
+
+            <router-link to="/konsultasi" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md transition-colors duration-state-change text-left" :class="currentRoute === '/konsultasi' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'">
+              <span class="flex items-center gap-gutter-sm">
+                <Inbox :size="16" class="shrink-0" />
+                <span class="font-label text-label-md">Konsultasi Masuk</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-accent/20 text-accent font-mono text-mono-sm tabular-nums text-xs">5</span>
             </router-link>
-            <router-link to="/mitra-sekolah" class="sidebar-link" :class="{ active: currentRoute === '/mitra-sekolah' }">
-              <Building2 :size="16" />
-              <span>Mitra Sekolah</span>
-              <span class="ml-auto px-2 py-0.5 rounded-full bg-surface/10 text-border-strong font-mono text-xs">142</span>
+
+            <router-link to="/mitra-sekolah" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md transition-colors duration-state-change text-left" :class="currentRoute === '/mitra-sekolah' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'">
+              <span class="flex items-center gap-gutter-sm">
+                <Building2 :size="16" class="shrink-0" />
+                <span class="font-label text-label-md">Mitra Sekolah</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-surface/10 text-border-strong font-mono text-mono-sm tabular-nums text-xs">142</span>
             </router-link>
-            <router-link to="/tambah-mitra-fitur" class="sidebar-link" :class="{ active: currentRoute === '/tambah-mitra-fitur' }">
-              <PlusCircle :size="16" />
-              <span>Tambah Mitra & Fitur</span>
+
+            <router-link to="/tambah-mitra-fitur" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md transition-colors duration-state-change text-left" :class="currentRoute === '/tambah-mitra-fitur' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'">
+              <span class="flex items-center gap-gutter-sm">
+                <PlusCircle :size="16" class="shrink-0" />
+                <span class="font-label text-label-md">Tambah Mitra &amp; Fitur</span>
+              </span>
             </router-link>
-            <router-link to="/invois-tagihan" class="sidebar-link" :class="{ active: currentRoute === '/invois-tagihan' }">
-              <Receipt :size="16" />
-              <span>Invois & Tagihan</span>
-              <span class="ml-auto px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-mono text-xs">3</span>
+
+            <router-link to="/invois-tagihan" class="w-full flex items-center justify-between px-gutter-sm py-2 rounded-md transition-colors duration-state-change text-left" :class="currentRoute === '/invois-tagihan' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'">
+              <span class="flex items-center gap-gutter-sm">
+                <Receipt :size="16" class="shrink-0" />
+                <span class="font-label text-label-md">Invois &amp; Tagihan</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-mono text-mono-sm tabular-nums text-xs">3</span>
             </router-link>
           </div>
 
+          <!-- Landing Page (Hidden per request) -->
           <div class="flex flex-col gap-1" style="display: none;">
-            <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Landing Page</span>
-            <router-link to="/kelola-faq" class="sidebar-link" :class="{ active: currentRoute === '/kelola-faq' }">
+            <span class="px-gutter-sm font-label text-label-sm text-text-muted uppercase tracking-wider">Landing Page</span>
+            <router-link to="/kelola-faq" class="sidebar-link">
               <HelpCircle :size="16" />
               <span>Kelola FAQ</span>
-              <span class="ml-auto px-2 py-0.5 rounded-full bg-surface/10 text-border-strong font-mono text-xs">5</span>
             </router-link>
-            <router-link to="/konten-mitra" class="sidebar-link" :class="{ active: currentRoute === '/konten-mitra' }">
+            <router-link to="/konten-mitra" class="sidebar-link">
               <Globe :size="16" />
               <span>Konten & Mitra</span>
             </router-link>
           </div>
 
+          <!-- Infrastruktur (Hidden per request) -->
           <div class="flex flex-col gap-1" style="display: none;">
-            <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Infrastruktur</span>
-            <router-link to="/kesehatan-server" class="sidebar-link" :class="{ active: currentRoute === '/kesehatan-server' }">
+            <span class="px-gutter-sm font-label text-label-sm text-text-muted uppercase tracking-wider">Infrastruktur</span>
+            <router-link to="/kesehatan-server" class="sidebar-link">
               <Activity :size="16" />
               <span>Kesehatan Server</span>
-              <span class="ml-auto px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft font-mono text-xs">OK</span>
             </router-link>
           </div>
         </nav>
@@ -136,12 +154,3 @@ const handleLogout = async () => {
   router.push('/login')
 }
 </script>
-
-<style scoped>
-.sidebar-link {
-  @apply w-full flex items-center gap-3 px-3 py-2 rounded-md text-border-strong hover:bg-surface/10 hover:text-on-secondary transition-colors text-left text-sm font-medium;
-}
-.sidebar-link.active {
-  @apply bg-primary text-on-primary;
-}
-</style>
