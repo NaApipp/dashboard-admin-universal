@@ -289,7 +289,7 @@ const createInvoice = async () => {
 const markAsPaid = async (inv) => {
   const schoolName = inv.schoolName || inv.sekolah || inv.school?.name || 'Sekolah'
   const totalAmount = inv.total || inv.amount || inv.nominal || 0
-  const confirmMsg = `Konfirmasi Pelunasan Invois:\n\nSekolah: ${schoolName}\nNominal: Rp ${formatNumber(totalAmount)}\n\nTindakan ini TIDAK DAPAT dibatalkan. Lanjutkan?`
+  const confirmMsg = `Sekolah: ${schoolName}\nNominal: Rp ${formatNumber(totalAmount)}\n\nTindakan ini **TIDAK DAPAT** dibatalkan. Lanjutkan?`
 
   showConfirm('Konfirmasi Pelunasan', confirmMsg, async () => {
     const id = inv.id || inv._id
