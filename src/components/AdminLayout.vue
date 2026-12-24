@@ -40,7 +40,7 @@
                 <Inbox :size="16" class="shrink-0" />
                 <span>Konsultasi Masuk</span>
               </span>
-              <span class="px-2 py-0.5 rounded-full bg-accent/20 text-accent font-mono text-xs tabular-nums">5</span>
+              <span class="px-2 py-0.5 rounded-full bg-accent/20 text-accent font-mono text-xs tabular-nums">{{ sidebarCounts?.consultations || 0 }}</span>
             </router-link>
 
             <router-link to="/mitra-sekolah" class="w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors text-left text-sm font-medium" :class="currentRoute === '/mitra-sekolah' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'">
@@ -48,7 +48,7 @@
                 <Building2 :size="16" class="shrink-0" />
                 <span>Mitra Sekolah</span>
               </span>
-              <span class="px-2 py-0.5 rounded-full bg-surface/10 text-border-strong font-mono text-xs tabular-nums">142</span>
+              <span class="px-2 py-0.5 rounded-full bg-surface/10 text-border-strong font-mono text-xs tabular-nums">{{ sidebarCounts?.schools || 0 }}</span>
             </router-link>
 
             <router-link to="/tambah-mitra-fitur" class="w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors text-left text-sm font-medium" :class="currentRoute === '/tambah-mitra-fitur' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'">
@@ -63,7 +63,7 @@
                 <Receipt :size="16" class="shrink-0" />
                 <span>Invois &amp; Tagihan</span>
               </span>
-              <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-mono text-xs tabular-nums">3</span>
+              <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-mono text-xs tabular-nums">{{ sidebarCounts?.invoices || 0 }}</span>
             </router-link>
           </div>
         </nav>
@@ -112,9 +112,10 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
+import api from '../services/api'
 import { 
   Terminal, LayoutDashboard, Inbox, Building2, PlusCircle, 
   Receipt, LogOut 
@@ -127,6 +128,7 @@ defineProps({
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const sidebarCounts = ref(null)
 
 const currentRoute = computed(() => route.path)
 const adminName = computed(() => authStore.adminName)
@@ -137,8 +139,22 @@ const adminInitials = computed(() => {
   return parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.substring(0, 2).toUpperCase()
 })
 
+const fetchSidebarCounts = async () => {
+  try {
+    const res = await api.getSidebarCounts?.() || await api.client?.get?.('/api/sidebar/counts') || { data: { consultations: 0, schools: 0, invoices: 0 } }
+    sidebarCounts.value = res.data.data || res.data || null
+  } catch (e) {
+    sidebarCounts.value = { consultations: 0, schools: 0, invoices: 0 }
+  }
+}
+
+onMounted(() => {
+  fetchSidebarCounts()
+})
+
 const handleLogout = async () => {
   await authStore.logout()
   router.push('/login')
 }
 </script>
+

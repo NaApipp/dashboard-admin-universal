@@ -51,8 +51,8 @@ export default {
     return apiClient.post('/api/vendor_auth/change_password', data)
   },
   // Health
-  getHealth() {
-    return apiClient.get('/')
+  getSidebarCounts() {
+    return apiClient.get('/api/sidebar/counts')
   },
 
   // Schools (MITRA_SERVICE.md / Swagger)

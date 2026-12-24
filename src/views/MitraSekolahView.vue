@@ -11,32 +11,62 @@
         </router-link>
       </div>
 
+      <!-- Stats Summary -->
+      <div v-if="stats" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
+          <p class="text-xs text-text-secondary">Total Sekolah</p>
+          <p class="text-xl font-bold font-mono text-text-primary">{{ stats.totalSchools || stats.total || 0 }}</p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
+          <p class="text-xs text-text-secondary">Aktif</p>
+          <p class="text-xl font-bold font-mono text-success">{{ stats.activeCount || stats.active || 0 }}</p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
+          <p class="text-xs text-text-secondary">Modul Terpasang Rata-rata</p>
+          <p class="text-xl font-bold font-mono text-primary">{{ stats.avgModules || 0 }}</p>
+        </div>
+      </div>
+
+      <!-- Error Banner -->
+      <div v-if="errorMessage" class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm flex items-center justify-between">
+        <span>{{ errorMessage }}</span>
+        <button @click="errorMessage = ''" class="font-bold">&times;</button>
+      </div>
+
       <div class="bg-surface rounded-xl border border-border overflow-hidden shadow-sm">
-        <table class="w-full text-left border-collapse">
+        <div v-if="loading" class="p-8 text-center text-text-secondary text-sm">Memuat data mitra sekolah...</div>
+        <div v-else-if="mitraList.length === 0" class="p-8 text-center text-text-secondary text-sm">Tidak ada data mitra sekolah.</div>
+        <table v-else class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-surface-subtle border-b border-border text-xs font-semibold text-text-secondary uppercase">
               <th class="p-4">Nama Sekolah</th>
-              <th class="p-4">Paket / Modul</th>
-              <th class="p-4">Jumlah Siswa</th>
-              <th class="p-4">Status Langganan</th>
+              <th class="p-4">NPSN & Jenjang</th>
+              <th class="p-4">Kontak PIC</th>
+              <th class="p-4">Status</th>
               <th class="p-4 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-border text-sm">
-            <tr v-for="mitra in mitraList" :key="mitra.id" class="hover:bg-background/50 transition-colors">
+            <tr v-for="mitra in mitraList" :key="mitra.id || mitra._id" class="hover:bg-background/50 transition-colors">
               <td class="p-4">
-                <p class="font-bold text-text-primary">{{ mitra.nama }}</p>
-                <p class="text-xs text-text-secondary">{{ mitra.kota }}</p>
+                <p class="font-bold text-text-primary">{{ mitra.name }}</p>
+                <p class="text-xs text-text-secondary">{{ mitra.address || mitra.kota || '-' }}</p>
               </td>
-              <td class="p-4 font-medium text-text-primary">{{ mitra.paket }}</td>
-              <td class="p-4 font-mono text-text-secondary">{{ mitra.jumlahSiswa }} Siswa</td>
+              <td class="p-4">
+                <p class="font-mono text-xs text-text-primary">{{ mitra.npsn }}</p>
+                <span class="px-2 py-0.5 rounded bg-surface-subtle text-xs text-text-secondary">{{ mitra.level || mitra.jenjang || '-' }}</span>
+              </td>
+              <td class="p-4">
+                <p class="font-medium text-text-primary">{{ mitra.picName || mitra.pic || '-' }}</p>
+                <p class="text-xs text-text-secondary">{{ mitra.picEmail || mitra.kontak || '-' }}</p>
+              </td>
               <td class="p-4">
                 <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-success-soft text-on-success-soft">
-                  {{ mitra.status }}
+                  {{ mitra.status || 'Aktif' }}
                 </span>
               </td>
               <td class="p-4 text-right">
-                <button @click="editMitra(mitra)" class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors">
+                <button @click="openDetail(mitra)" class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors">
                   Kelola Detail
                 </button>
               </td>
@@ -44,22 +74,106 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Detail & Modules Modal -->
+      <div v-if="selectedMitra" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-surface rounded-xl border border-border p-6 max-w-lg w-full space-y-4 shadow-xl">
+          <div class="flex items-center justify-between pb-2 border-b border-border">
+            <h3 class="font-headline text-title-md text-text-primary">Kelola Mitra: {{ selectedMitra.name }}</h3>
+            <button @click="selectedMitra = null" class="text-text-secondary hover:text-text-primary text-lg font-bold">&times;</button>
+          </div>
+
+          <div class="space-y-4 text-sm">
+            <div class="bg-surface-subtle p-3 rounded-lg border border-border space-y-1 text-xs">
+              <p><strong>NPSN:</strong> {{ selectedMitra.npsn }}</p>
+              <p><strong>Jenjang:</strong> {{ selectedMitra.level || '-' }}</p>
+              <p><strong>PIC:</strong> {{ selectedMitra.picName || '-' }} ({{ selectedMitra.picPhone || '-' }})</p>
+            </div>
+
+            <div>
+              <label class="block font-label text-text-primary mb-2">Atur Modul Aktif</label>
+              <div class="max-h-48 overflow-y-auto space-y-2 border border-border p-3 rounded-lg bg-surface-subtle">
+                <label v-for="mod in allModules" :key="mod.id || mod._id" class="flex items-center gap-2">
+                  <input type="checkbox" :value="mod.id || mod._id" v-model="editingModuleIds" class="rounded text-primary" />
+                  <span class="text-xs">{{ mod.name }} (Rp {{ Number(mod.price || 0).toLocaleString('id-ID') }})</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-2 border-t border-border">
+            <button @click="selectedMitra = null" class="px-4 py-2 bg-surface-subtle text-text-primary rounded-lg text-sm font-medium hover:bg-border">Batal</button>
+            <button @click="saveModules" :disabled="isUpdating" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 disabled:opacity-50">
+              {{ isUpdating ? 'Menyimpan...' : 'Simpan Perubahan Modul' }}
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </AdminLayout>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import AdminLayout from '../components/AdminLayout.vue'
+import api from '../services/api'
 
-const mitraList = ref([
-  { id: 1, nama: 'SMAN 1 Jakarta', kota: 'Jakarta Pusat', paket: 'SIMS Premium Full Custom', jumlahSiswa: '1,200', status: 'Aktif' },
-  { id: 2, nama: 'SMK Telkom Bandung', kota: 'Bandung', paket: 'SIMS Standar Akademik', jumlahSiswa: '2,500', status: 'Aktif' },
-  { id: 3, nama: 'SMA Labschool Kebayoran', kota: 'Jakarta Selatan', paket: 'SIMS Enterprise', jumlahSiswa: '950', status: 'Aktif' },
-  { id: 4, nama: 'MAN Insan Cendekia', kota: 'Serpong', paket: 'SIMS Premium Full Custom', jumlahSiswa: '800', status: 'Aktif' },
-])
+const mitraList = ref([])
+const stats = ref(null)
+const loading = ref(false)
+const errorMessage = ref('')
 
-const editMitra = (mitra) => {
-  alert(`Mengelola data mitra sekolah: ${mitra.nama}`)
+const selectedMitra = ref(null)
+const allModules = ref([])
+const editingModuleIds = ref([])
+const isUpdating = ref(false)
+
+const fetchData = async () => {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    const [schoolsRes, statsRes] = await Promise.all([
+      api.getSchools(),
+      api.getSchoolsStats?.() || api.client?.get?.('/api/schools/stats') || { data: null }
+    ])
+    mitraList.value = schoolsRes.data.data || schoolsRes.data || []
+    stats.value = statsRes.data?.data || statsRes.data || null
+  } catch (err) {
+    errorMessage.value = err.response?.data?.message || err.message || 'Gagal memuat data mitra sekolah'
+  } finally {
+    loading.value = false
+  }
 }
+
+const openDetail = async (mitra) => {
+  selectedMitra.value = mitra
+  editingModuleIds.value = (mitra.modules || mitra.moduleIds || []).map(m => m.id || m._id || m)
+  try {
+    const modRes = await api.getModules()
+    allModules.value = modRes.data.data || modRes.data || []
+  } catch (err) {
+    allModules.value = []
+  }
+}
+
+const saveModules = async () => {
+  if (!confirm(`Simpan perubahan modul untuk ${selectedMitra.value.name}?`)) return
+  isUpdating.value = true
+  try {
+    const id = selectedMitra.value.id || selectedMitra.value._id
+    await api.updateSchoolModules(id, editingModuleIds.value)
+    alert('Modul sekolah berhasil diperbarui!')
+    selectedMitra.value = null
+    await fetchData()
+  } catch (err) {
+    alert(err.response?.data?.message || err.message || 'Gagal memperbarui modul')
+  } finally {
+    isUpdating.value = false
+  }
+}
+
+onMounted(() => {
+  fetchData()
+})
 </script>
+

@@ -58,6 +58,41 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Detail Modal -->
+      <div v-if="selectedItem" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-surface rounded-xl border border-border p-6 max-w-md w-full space-y-4 shadow-xl">
+          <div class="flex items-center justify-between pb-2 border-b border-border">
+            <h3 class="font-headline text-title-md text-text-primary">Detail Konsultasi</h3>
+            <button @click="selectedItem = null" class="text-text-secondary hover:text-text-primary text-lg font-bold">&times;</button>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="bg-surface-subtle p-3 rounded-lg border border-border space-y-1">
+              <p><strong>Sekolah:</strong> {{ selectedItem.schoolName }}</p>
+              <p><strong>Jenjang:</strong> {{ selectedItem.educationLevel }}</p>
+              <p><strong>Pengirim:</strong> {{ selectedItem.fullName }}</p>
+              <p><strong>Kontak:</strong> {{ selectedItem.contact }}</p>
+            </div>
+            <div>
+              <p class="font-semibold text-xs text-text-secondary uppercase mb-1">Catatan / Pesan:</p>
+              <p class="p-3 bg-surface-subtle rounded-lg border border-border text-text-primary text-xs leading-relaxed">{{ selectedItem.notes }}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-border gap-2">
+            <button @click="selectedItem = null" class="px-4 py-2 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border">Tutup</button>
+            <div class="flex gap-2">
+              <a v-if="isEmail(selectedItem.contact)" :href="`mailto:${selectedItem.contact}`" class="px-4 py-2 bg-primary text-white rounded-lg text-xs font-medium hover:bg-primary/90 flex items-center gap-1.5">
+                Balas Email
+              </a>
+              <a v-if="isPhone(selectedItem.contact)" :href="`https://wa.me/${cleanPhone(selectedItem.contact)}`" target="_blank" class="px-4 py-2 bg-success text-white rounded-lg text-xs font-medium hover:bg-success/90 flex items-center gap-1.5">
+                Kirim WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </AdminLayout>
 </template>
@@ -71,23 +106,8 @@ const searchQuery = ref('')
 const konsultasiList = ref([])
 const loading = ref(false)
 const errorMessage = ref('')
+const selectedItem = ref(null)
 
-const fetchMessages = async () => {
-  loading.value = true
-  errorMessage.value = ''
-  try {
-    const res = await api.getMessageList()
-    consultasiList.value = res.data.data || res.data || []
-    consultasiList.value.forEach(item => konsultasiList.value.push(item)) // wait, clean assignment:
-  } catch (err) {
-    errorMessage.value = err.response?.data?.message || err.message || 'Gagal memuat pesan'
-    konsultasiList.value = []
-  } finally {
-    loading.value = false
-  }
-}
-
-// Let's rewrite fetchMessages properly:
 const loadMessages = async () => {
   loading.value = true
   errorMessage.value = ''
@@ -119,11 +139,28 @@ const formatDate = (dateStr) => {
 }
 
 const openDetail = (item) => {
-  alert(`Detail Konsultasi:\n\nSekolah: ${item.schoolName}\nPengirim: ${item.fullName}\nKontak: ${item.contact}\nPesan: ${item.notes}`)
+  selectedItem.value = item
+}
+
+const isEmail = (contact) => {
+  return contact && contact.includes('@')
+}
+
+const isPhone = (contact) => {
+  return contact && (contact.includes('08') || contact.includes('+62') || /\d{6,}/.test(contact))
+}
+
+const cleanPhone = (contact) => {
+  const digits = contact.replace(/\D/g, '')
+  if (digits.startsWith('0')) {
+    return '62' + digits.substring(1)
+  }
+  return digits
 }
 
 onMounted(() => {
   loadMessages()
 })
 </script>
+
 

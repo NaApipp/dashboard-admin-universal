@@ -242,12 +242,25 @@ watch(() => form.billingCycle, () => {
 })
 
 const submitMitra = async () => {
+  if (!/^\d{8}$/.test(form.npsn)) {
+    errorMessage.value = 'NPSN harus berupa 8 digit angka.'
+    return
+  }
   if (!confirm(`Simpan mitra sekolah ${form.name || 'Baru'}?`)) return
   isSubmitting.value = true
   errorMessage.value = ''
   try {
     const payload = {
-      ...form,
+      name: form.name,
+      npsn: String(form.npsn),
+      level: form.level,
+      address: form.address,
+      billingCycle: form.billingCycle,
+      pic: {
+        name: form.picName,
+        email: form.picEmail,
+        whatsapp: form.picPhone
+      },
       moduleIds: selectedModuleIds.value
     }
     await api.createSchool(payload)
@@ -264,7 +277,12 @@ const submitMitra = async () => {
     selectedModuleIds.value = []
     previewData.value = null
   } catch (err) {
-    errorMessage.value = err.response?.data?.message || err.message || 'Gagal menyimpan mitra sekolah'
+    const resData = err.response?.data
+    if (resData?.errors && Array.isArray(resData.errors)) {
+      errorMessage.value = resData.errors.map(e => `${e.field || ''}: ${e.message}`).join(' | ')
+    } else {
+      errorMessage.value = resData?.message || err.message || 'Gagal menyimpan mitra sekolah'
+    }
   } finally {
     isSubmitting.value = false
   }
