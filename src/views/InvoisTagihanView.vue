@@ -6,13 +6,37 @@
           <h3 class="font-headline text-title-lg text-text-primary">Manajemen Invois & Tagihan Mitra</h3>
           <p class="text-body-sm text-text-secondary">Pantau status pembayaran bulanan dan tahunan seluruh sekolah mitra.</p>
         </div>
-        <button @click="showModal = true" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+        <button @click="openModal" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
           Buat Invois Baru
         </button>
       </div>
 
+      <!-- Stats Summary -->
+      <div v-if="stats" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
+          <p class="text-xs text-text-secondary">Total Invois</p>
+          <p class="text-xl font-bold font-mono text-text-primary">{{ stats.totalInvoices || stats.total || 0 }}</p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
+          <p class="text-xs text-text-secondary">Lunas</p>
+          <p class="text-xl font-bold font-mono text-success">{{ stats.paidCount || stats.paid || 0 }}</p>
+        </div>
+        <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
+          <p class="text-xs text-text-secondary">Belum Lunas / Pending</p>
+          <p class="text-xl font-bold font-mono text-warning">{{ stats.unpaidCount || stats.unpaid || 0 }}</p>
+        </div>
+      </div>
+
+      <!-- Error Banner -->
+      <div v-if="errorMessage" class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm flex items-center justify-between">
+        <span>{{ errorMessage }}</span>
+        <button @click="errorMessage = ''" class="font-bold">&times;</button>
+      </div>
+
       <div class="bg-surface rounded-xl border border-border overflow-hidden shadow-sm">
-        <table class="w-full text-left border-collapse">
+        <div v-if="loading" class="p-8 text-center text-text-secondary text-sm">Memuat data invois...</div>
+        <div v-else-if="invoisList.length === 0" class="p-8 text-center text-text-secondary text-sm">Tidak ada data invois.</div>
+        <table v-else class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-surface-subtle border-b border-border text-xs font-semibold text-text-secondary uppercase">
               <th class="p-4">No. Invois</th>
@@ -24,14 +48,14 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-border text-sm">
-            <tr v-for="inv in invoisList" :key="inv.id" class="hover:bg-background/50 transition-colors">
-              <td class="p-4 font-mono font-bold text-primary">{{ inv.nomor }}</td>
-              <td class="p-4 font-medium text-text-primary">{{ inv.sekolah }}</td>
-              <td class="p-4 font-mono text-text-primary">{{ inv.nominal }}</td>
-              <td class="p-4 text-text-secondary font-mono text-xs">{{ inv.jatuhTempo }}</td>
+            <tr v-for="inv in invoisList" :key="inv.id || inv._id" class="hover:bg-background/50 transition-colors">
+              <td class="p-4 font-mono font-bold text-primary">{{ inv.invoiceNumber || inv.nomor }}</td>
+              <td class="p-4 font-medium text-text-primary">{{ inv.schoolName || inv.sekolah || inv.school?.name }}</td>
+              <td class="p-4 font-mono text-text-primary">Rp {{ formatNumber(inv.total || inv.nominal || 0) }}</td>
+              <td class="p-4 text-text-secondary font-mono text-xs">{{ formatDate(inv.dueDate || inv.jatuhTempo) }}</td>
               <td class="p-4">
-                <span :class="inv.status === 'Lunas' ? 'bg-success-soft text-on-success-soft' : 'bg-warning-soft text-on-warning-soft'" class="px-2.5 py-1 rounded-full text-xs font-medium">
-                  {{ inv.status }}
+                <span :class="(inv.status === 'paid' || inv.status === 'Lunas') ? 'bg-success-soft text-on-success-soft' : 'bg-warning-soft text-on-warning-soft'" class="px-2.5 py-1 rounded-full text-xs font-medium">
+                  {{ inv.status === 'paid' ? 'Lunas' : (inv.status === 'unpaid' ? 'Belum Lunas' : (inv.status || 'Pending')) }}
                 </span>
               </td>
               <td class="p-4 text-right">
@@ -43,22 +67,194 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Modal Buat Invois Baru -->
+      <div v-if="showModal" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-surface rounded-xl border border-border p-6 max-w-lg w-full space-y-4 shadow-xl">
+          <div class="flex items-center justify-between pb-2 border-b border-border">
+            <h3 class="font-headline text-title-md text-text-primary">Buat Invois Baru</h3>
+            <button @click="showModal = false" class="text-text-secondary hover:text-text-primary text-lg font-bold">&times;</button>
+          </div>
+
+          <div class="space-y-4 text-sm">
+            <div>
+              <label class="block font-label text-text-primary mb-1">Pilih Sekolah Mitra</label>
+              <select v-model="form.schoolId" class="w-full px-3 py-2 rounded-lg border border-border bg-background">
+                <option value="" disabled>-- Pilih Sekolah --</option>
+                <option v-for="sch in schoolsList" :key="sch.id || sch._id" :value="sch.id || sch._id">
+                  {{ sch.name }} ({{ sch.npsn }})
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-label text-text-primary mb-1">Siklus Tagihan</label>
+              <select v-model="form.billingCycle" @change="fetchPreview" class="w-full px-3 py-2 rounded-lg border border-border bg-background">
+                <option value="yearly">Tahunan</option>
+                <option value="monthly">Bulanan</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-label text-text-primary mb-2">Pilih Modul</label>
+              <div class="max-h-40 overflow-y-auto space-y-2 border border-border p-3 rounded-lg bg-surface-subtle">
+                <label v-for="mod in modulesList" :key="mod.id || mod._id" class="flex items-center gap-2">
+                  <input type="checkbox" :value="mod.id || mod._id" v-model="form.moduleIds" @change="fetchPreview" class="rounded text-primary" />
+                  <span class="text-xs">{{ mod.name }} (Rp {{ formatNumber(mod.price || 0) }})</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Preview box -->
+            <div v-if="previewResult" class="p-3 bg-surface-subtle rounded-lg border border-border space-y-1 text-xs font-mono">
+              <p class="font-bold text-text-primary">Pratinjau Total:</p>
+              <p>Subtotal: Rp {{ formatNumber(previewResult.subtotal || 0) }}</p>
+              <p>Pajak/PPN: Rp {{ formatNumber(previewResult.tax || previewResult.ppn || 0) }}</p>
+              <p class="text-primary font-bold">Total: Rp {{ formatNumber(previewResult.total || 0) }}</p>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-2 border-t border-border">
+            <button @click="showModal = false" class="px-4 py-2 bg-surface-subtle text-text-primary rounded-lg text-sm font-medium hover:bg-border">Batal</button>
+            <button @click="createInvoice" :disabled="isSubmitting" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 disabled:opacity-50">
+              {{ isSubmitting ? 'Menyimpan...' : 'Simpan Invois' }}
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </AdminLayout>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import AdminLayout from '../components/AdminLayout.vue'
+import api from '../services/api'
 
+const invoisList = ref([])
+const stats = ref(null)
+const schoolsList = ref([])
+const modulesList = ref([])
+const loading = ref(false)
+const errorMessage = ref('')
 const showModal = ref(false)
-const invoisList = ref([
-  { id: 1, nomor: 'INV-2026-089', sekolah: 'SMAN 1 Jakarta', nominal: 'Rp 15.000.000', jatuhTempo: '30 Des 2026', status: 'Belum Lunas' },
-  { id: 2, nomor: 'INV-2026-088', sekolah: 'SMK Telkom Bandung', nominal: 'Rp 20.000.000', jatuhTempo: '25 Des 2026', status: 'Lunas' },
-  { id: 3, nomor: 'INV-2026-087', sekolah: 'SMA Labschool Kebayoran', nominal: 'Rp 10.000.000', jatuhTempo: '20 Des 2026', status: 'Belum Lunas' },
-])
+const isSubmitting = ref(false)
+const previewResult = ref(null)
 
-const printInvois = (inv) => {
-  alert(`Mengunduh invois ${inv.nomor} untuk ${inv.sekolah}...`)
+const form = reactive({
+  schoolId: '',
+  billingCycle: 'yearly',
+  moduleIds: []
+})
+
+const formatNumber = (val) => {
+  return Number(val || 0).toLocaleString('id-ID')
 }
+
+const formatDate = (dateStr) => {
+  if (!dateStr) return '-'
+  const d = new Date(dateStr)
+  return isNaN(d.getTime()) ? dateStr : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+const fetchData = async () => {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    const [invRes, statsRes] = await Promise.all([
+      api.getInvoices(),
+      api.getInvoicesStats()
+    ])
+    invoisList.value = invRes.data.data || invRes.data || []
+    stats.value = statsRes.data.data || statsRes.data || null
+  } catch (err) {
+    errorMessage.value = err.response?.data?.message || err.message || 'Gagal memuat data invois'
+  } finally {
+    loading.value = false
+  }
+}
+
+const openModal = async () => {
+  showModal.value = true
+  form.schoolId = ''
+  form.billingCycle = 'yearly'
+  form.moduleIds = []
+  previewResult.value = null
+  try {
+    const [schRes, modRes] = await Promise.all([
+      api.getSchools(),
+      api.getModules()
+    ])
+    schoolsList.value = schRes.data.data || schRes.data || []
+    modulesList.value = modRes.data.data || modRes.data || []
+    if (modulesList.value.length > 0) {
+      form.moduleIds = modulesList.value.map(m => m.id || m._id)
+    }
+    await fetchPreview()
+  } catch (err) {
+    errorMessage.value = err.response?.data?.message || err.message || 'Gagal memuat referensi form'
+  }
+}
+
+const fetchPreview = async () => {
+  if (form.moduleIds.length === 0) {
+    previewResult.value = null
+    return
+  }
+  try {
+    const res = await api.previewInvoice({
+      billingCycle: form.billingCycle,
+      moduleIds: form.moduleIds
+    })
+    previewResult.value = res.data.data || res.data || null
+  } catch (err) {
+    previewResult.value = null
+  }
+}
+
+const createInvoice = async () => {
+  if (!form.schoolId) {
+    alert('Pilih sekolah terlebih dahulu')
+    return
+  }
+  if (!confirm('Simpan dan terbitkan invois ini?')) return
+  isSubmitting.value = true
+  errorMessage.value = ''
+  try {
+    await api.createInvoice({
+      schoolId: form.schoolId,
+      billingCycle: form.billingCycle,
+      moduleIds: form.moduleIds
+    })
+    alert('Invois berhasil diterbitkan!')
+    showModal.value = false
+    await fetchData()
+  } catch (err) {
+    errorMessage.value = err.response?.data?.message || err.message || 'Gagal menerbitkan invois'
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+const printInvois = async (inv) => {
+  const id = inv.id || inv._id
+  try {
+    const res = await api.downloadInvoicePdf(id)
+    const blob = new Blob([res.data], { type: 'application/pdf' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', `${inv.invoiceNumber || 'invois'}.pdf`)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  } catch (err) {
+    alert('Gagal mengunduh PDF invois')
+  }
+}
+
+onMounted(() => {
+  fetchData()
+})
 </script>
+
