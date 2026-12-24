@@ -7,8 +7,8 @@
         <button @click="errorMessage = ''" class="font-bold">&times;</button>
       </div>
 
-      <!-- Stats Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <!-- Stats Grid (3 columns) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-surface p-6 rounded-xl border border-border shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <span class="text-text-secondary text-sm font-medium">Total Mitra Sekolah</span>
@@ -17,7 +17,7 @@
             </div>
           </div>
           <div class="flex items-baseline gap-2">
-            <span class="text-3xl font-bold font-headline text-text-primary">{{ schoolStats?.totalSchools || schoolStats?.total || 142 }}</span>
+            <span class="text-3xl font-bold font-headline text-text-primary">{{ sidebarCounts?.schools ?? '-' }}</span>
             <span class="text-xs text-success font-medium">Aktif</span>
           </div>
         </div>
@@ -30,8 +30,8 @@
             </div>
           </div>
           <div class="flex items-baseline gap-2">
-            <span class="text-3xl font-bold font-headline text-text-primary">{{ messagesList.length || 5 }}</span>
-            <span class="text-xs text-warning font-medium">Total Pesan</span>
+            <span class="text-3xl font-bold font-headline text-text-primary">{{ sidebarCounts?.consultations ?? '-' }}</span>
+            <span class="text-xs text-warning font-medium">Menunggu</span>
           </div>
         </div>
 
@@ -43,21 +43,8 @@
             </div>
           </div>
           <div class="flex items-baseline gap-2">
-            <span class="text-3xl font-bold font-headline text-text-primary">{{ invoiceStats?.unpaidCount || invoiceStats?.unpaid || 3 }}</span>
+            <span class="text-3xl font-bold font-headline text-text-primary">{{ sidebarCounts?.invoices ?? '-' }}</span>
             <span class="text-xs text-error font-medium">Tagihan Pending</span>
-          </div>
-        </div>
-
-        <div class="bg-surface p-6 rounded-xl border border-border shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-text-secondary text-sm font-medium">Kesehatan Server</span>
-            <div class="p-2 rounded-lg bg-success-soft text-on-success-soft">
-              <Activity :size="20" />
-            </div>
-          </div>
-          <div class="flex items-baseline gap-2">
-            <span class="text-3xl font-bold font-headline text-success">{{ serverHealth ? 'Online' : '99.9%' }}</span>
-            <span class="text-xs text-success font-medium">Optimal</span>
           </div>
         </div>
       </div>
@@ -72,10 +59,10 @@
                 <Building2 :size="18" />
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium text-text-primary">{{ sch.name }}</p>
-                <p class="text-xs text-text-secondary">{{ sch.address || sch.npsn }} • Jenjang: {{ sch.level || '-' }}</p>
+                <p class="text-sm font-medium text-text-primary">{{ sch.name || sch.namaSekolah || sch.schoolName || '-' }}</p>
+                <p class="text-xs text-text-secondary">{{ sch.address || sch.npsn || '-' }} • Jenjang: {{ sch.level || sch.jenjang || '-' }}</p>
               </div>
-              <span class="text-xs text-text-muted font-mono">{{ formatDate(sch.createdAt) }}</span>
+              <span class="text-xs text-text-muted font-mono">{{ formatDate(sch.createdAt || sch.date) }}</span>
             </div>
             <div v-if="recentSchools.length === 0" class="text-xs text-text-secondary text-center py-4">Tidak ada data sekolah terbaru.</div>
           </div>
@@ -113,13 +100,10 @@
 import { ref, onMounted } from 'vue'
 import AdminLayout from '../components/AdminLayout.vue'
 import api from '../services/api'
-import { Building2, Inbox, Receipt, Activity, PlusCircle } from '@lucide/vue'
+import { Building2, Inbox, Receipt, PlusCircle } from '@lucide/vue'
 
-const schoolStats = ref(null)
-const invoiceStats = ref(null)
-const messagesList = ref([])
+const sidebarCounts = ref(null)
 const recentSchools = ref([])
-const serverHealth = ref(true)
 const errorMessage = ref('')
 
 const formatDate = (dateStr) => {
@@ -131,21 +115,23 @@ const formatDate = (dateStr) => {
 const fetchDashboardData = async () => {
   errorMessage.value = ''
   try {
-    const [schStatsRes, invStatsRes, msgRes, schRes, healthRes] = await Promise.all([
-      api.getSchoolsStats?.() || { data: null },
-      api.getInvoicesStats(),
-      api.getMessageList(),
-      api.getSchools(),
-      api.getHealth()
+    const results = await Promise.allSettled([
+      api.getSidebarCounts?.() || api.client?.get?.('/api/sidebar/counts'),
+      api.getSchools()
     ])
-    schoolStats.value = schStatsRes.data?.data || schStatsRes.data || null
-    invoiceStats.value = invStatsRes.data?.data || invStatsRes.data || null
-    messagesList.value = msgRes.data?.data || msgRes.data || []
-    const schools = schRes.data?.data || schRes.data || []
-    recentSchools.value = schools.slice(0, 5)
-    serverHealth.value = !!healthRes.data
+
+    if (results[0].status === 'fulfilled') {
+      const res = results[0].value
+      sidebarCounts.value = res.data?.data || res.data || null
+    }
+
+    if (results[1].status === 'fulfilled') {
+      const res = results[1].value
+      const schools = res.data?.data || res.data || []
+      recentSchools.value = schools.slice(0, 5)
+    }
   } catch (err) {
-    errorMessage.value = err.response?.data?.message || err.message || 'Gagal memuat ringkasan dasbor'
+    errorMessage.value = 'Sebagian data dasbor gagal dimuat.'
   }
 }
 
@@ -153,4 +139,5 @@ onMounted(() => {
   fetchDashboardData()
 })
 </script>
+
 

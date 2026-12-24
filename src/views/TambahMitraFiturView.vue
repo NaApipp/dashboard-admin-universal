@@ -134,21 +134,6 @@
             </div>
           </div>
 
-          <div class="pt-4 border-t border-border space-y-2 text-xs">
-            <div class="flex justify-between text-text-secondary">
-              <span>Subtotal Layanan</span>
-              <span class="font-mono">Rp {{ formatNumber(previewData?.subtotal || 0) }}</span>
-            </div>
-            <div class="flex justify-between text-text-secondary">
-              <span>PPN (11%)</span>
-              <span class="font-mono">Rp {{ formatNumber(previewData?.tax || previewData?.ppn || 0) }}</span>
-            </div>
-            <div class="flex justify-between text-base font-bold text-primary pt-2 border-t border-border">
-              <span>Total Tagihan</span>
-              <span class="font-mono">Rp {{ formatNumber(previewData?.total || 0) }}</span>
-            </div>
-          </div>
-
           <div class="space-y-3 pt-2">
             <button @click="submitMitra" :disabled="isSubmitting" class="w-full py-3 bg-primary text-white rounded-xl text-sm font-label hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 shadow-md disabled:opacity-50">
               <Send :size="16" />
@@ -162,12 +147,23 @@
         </div>
       </div>
     </div>
+    <!-- Global AppModal -->
+    <AppModal 
+      :is-open="modalConfig.isOpen"
+      :type="modalConfig.type"
+      :title="modalConfig.title"
+      :message="modalConfig.message"
+      :is-confirm="modalConfig.isConfirm"
+      @confirm="modalConfig.onConfirm"
+      @cancel="modalConfig.onCancel"
+    />
   </AdminLayout>
 </template>
 
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import AdminLayout from '../components/AdminLayout.vue'
+import AppModal from '../components/AppModal.vue'
 import { Send, Download } from '@lucide/vue'
 import api from '../services/api'
 
@@ -189,6 +185,39 @@ const previewData = ref(null)
 const isSubmitting = ref(false)
 const errorMessage = ref('')
 
+const modalConfig = reactive({
+  isOpen: false,
+  type: 'info',
+  title: '',
+  message: '',
+  isConfirm: false,
+  onConfirm: () => {},
+  onCancel: () => {}
+})
+
+const showAlert = (title, message, type = 'info') => {
+  modalConfig.isOpen = true
+  modalConfig.type = type
+  modalConfig.title = title
+  modalConfig.message = message
+  modalConfig.isConfirm = false
+  modalConfig.onConfirm = () => { modalConfig.isOpen = false }
+  modalConfig.onCancel = () => { modalConfig.isOpen = false }
+}
+
+const showConfirm = (title, message, onYes) => {
+  modalConfig.isOpen = true
+  modalConfig.type = 'confirm'
+  modalConfig.title = title
+  modalConfig.message = message
+  modalConfig.isConfirm = true
+  modalConfig.onConfirm = () => {
+    modalConfig.isOpen = false
+    onYes()
+  }
+  modalConfig.onCancel = () => { modalConfig.isOpen = false }
+}
+
 const activeModulesCount = computed(() => selectedModuleIds.value.length)
 
 const formatNumber = (val) => {
@@ -207,7 +236,6 @@ const fetchModules = async () => {
   try {
     const res = await api.getModules()
     moduleList.value = res.data.data || res.data || []
-    // default select all or none? Let's select all initially or leave empty, but prompt says "kosongkan form", so let's check empty or default
     if (moduleList.value.length > 0 && selectedModuleIds.value.length === 0) {
       selectedModuleIds.value = moduleList.value.map(m => m.id || m._id)
     }
@@ -228,7 +256,6 @@ const fetchPreview = async () => {
     })
     previewData.value = res.data.data || res.data || null
   } catch (err) {
-    // If preview fails, do not use dummy, show error or reset preview
     previewData.value = null
   }
 }
@@ -246,50 +273,51 @@ const submitMitra = async () => {
     errorMessage.value = 'NPSN harus berupa 8 digit angka.'
     return
   }
-  if (!confirm(`Simpan mitra sekolah ${form.name || 'Baru'}?`)) return
-  isSubmitting.value = true
-  errorMessage.value = ''
-  try {
-    const payload = {
-      name: form.name,
-      npsn: String(form.npsn),
-      level: form.level,
-      address: form.address,
-      billingCycle: form.billingCycle,
-      pic: {
-        name: form.picName,
-        email: form.picEmail,
-        whatsapp: form.picPhone
-      },
-      moduleIds: selectedModuleIds.value
+  showConfirm('Konfirmasi', `Simpan mitra sekolah ${form.name || 'Baru'}?`, async () => {
+    isSubmitting.value = true
+    errorMessage.value = ''
+    try {
+      const payload = {
+        name: form.name,
+        npsn: String(form.npsn),
+        level: form.level,
+        address: form.address,
+        billingCycle: form.billingCycle,
+        pic: {
+          name: form.picName,
+          email: form.picEmail,
+          whatsapp: form.picPhone
+        },
+        moduleIds: selectedModuleIds.value
+      }
+      await api.createSchool(payload)
+      showAlert('Sukses', 'Mitra sekolah berhasil disimpan!', 'success')
+      // Kosongkan form
+      form.name = ''
+      form.npsn = ''
+      form.level = 'SMA'
+      form.billingCycle = 'yearly'
+      form.picName = ''
+      form.picEmail = ''
+      form.picPhone = ''
+      form.address = ''
+      selectedModuleIds.value = []
+      previewData.value = null
+    } catch (err) {
+      const resData = err.response?.data
+      if (resData?.errors && Array.isArray(resData.errors)) {
+        errorMessage.value = resData.errors.map(e => `${e.field || ''}: ${e.message}`).join(' | ')
+      } else {
+        errorMessage.value = resData?.message || err.message || 'Gagal menyimpan mitra sekolah'
+      }
+    } finally {
+      isSubmitting.value = false
     }
-    await api.createSchool(payload)
-    alert('Mitra sekolah berhasil disimpan!')
-    // Kosongkan form
-    form.name = ''
-    form.npsn = ''
-    form.level = 'SMA'
-    form.billingCycle = 'yearly'
-    form.picName = ''
-    form.picEmail = ''
-    form.picPhone = ''
-    form.address = ''
-    selectedModuleIds.value = []
-    previewData.value = null
-  } catch (err) {
-    const resData = err.response?.data
-    if (resData?.errors && Array.isArray(resData.errors)) {
-      errorMessage.value = resData.errors.map(e => `${e.field || ''}: ${e.message}`).join(' | ')
-    } else {
-      errorMessage.value = resData?.message || err.message || 'Gagal menyimpan mitra sekolah'
-    }
-  } finally {
-    isSubmitting.value = false
-  }
+  })
 }
 
 const downloadPdf = () => {
-  alert('Mengunduh dokumen invois PDF...')
+  showAlert('Informasi', 'Mengunduh dokumen invois PDF...', 'info')
 }
 
 onMounted(() => {
