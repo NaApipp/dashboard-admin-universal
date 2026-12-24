@@ -59,7 +59,7 @@
                 </span>
               </td>
               <td class="p-4 text-right space-x-2">
-                <button v-if="inv.status === 'unpaid'" @click="markAsPaid(inv)" :disabled="payingId === (inv.id || inv._id)" class="px-3 py-1.5 bg-success-soft text-success rounded-lg text-xs font-medium hover:bg-success hover:text-white transition-colors disabled:opacity-50">
+                <button @click="markAsPaid(inv)" :disabled="payingId === (inv.id || inv._id)" class="px-3 py-1.5 bg-success-soft text-success rounded-lg text-xs font-medium hover:bg-success hover:text-white transition-colors disabled:opacity-50">
                   {{ payingId === (inv.id || inv._id) ? 'Memproses...' : 'Tandai Lunas' }}
                 </button>
                 <button @click="printInvois(inv)" class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors">
@@ -125,6 +125,17 @@
           </div>
         </div>
       </div>
+
+      <!-- Global AppModal -->
+      <AppModal 
+        :is-open="modalConfig.isOpen"
+        :type="modalConfig.type"
+        :title="modalConfig.title"
+        :message="modalConfig.message"
+        :is-confirm="modalConfig.isConfirm"
+        @confirm="modalConfig.onConfirm"
+        @cancel="modalConfig.onCancel"
+      />
     </div>
   </AdminLayout>
 </template>
@@ -132,6 +143,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import AdminLayout from '../components/AdminLayout.vue'
+import AppModal from '../components/AppModal.vue'
 import api from '../services/api'
 
 const invoisList = ref([])
@@ -144,6 +156,39 @@ const showModal = ref(false)
 const isSubmitting = ref(false)
 const payingId = ref(null)
 const previewResult = ref(null)
+
+const modalConfig = reactive({
+  isOpen: false,
+  type: 'info',
+  title: '',
+  message: '',
+  isConfirm: false,
+  onConfirm: () => {},
+  onCancel: () => {}
+})
+
+const showAlert = (title, message, type = 'info') => {
+  modalConfig.isOpen = true
+  modalConfig.type = type
+  modalConfig.title = title
+  modalConfig.message = message
+  modalConfig.isConfirm = false
+  modalConfig.onConfirm = () => { modalConfig.isOpen = false }
+  modalConfig.onCancel = () => { modalConfig.isOpen = false }
+}
+
+const showConfirm = (title, message, onYes) => {
+  modalConfig.isOpen = true
+  modalConfig.type = 'confirm'
+  modalConfig.title = title
+  modalConfig.message = message
+  modalConfig.isConfirm = true
+  modalConfig.onConfirm = () => {
+    modalConfig.isOpen = false
+    onYes()
+  }
+  modalConfig.onCancel = () => { modalConfig.isOpen = false }
+}
 
 const form = reactive({
   schoolId: '',
@@ -218,55 +263,56 @@ const fetchPreview = async () => {
 
 const createInvoice = async () => {
   if (!form.schoolId) {
-    alert('Pilih sekolah terlebih dahulu')
+    showAlert('Perhatian', 'Pilih sekolah terlebih dahulu', 'error')
     return
   }
-  if (!confirm('Simpan dan terbitkan invois ini?')) return
-  isSubmitting.value = true
-  errorMessage.value = ''
-  try {
-    await api.createInvoice({
-      schoolId: form.schoolId,
-      billingCycle: form.billingCycle,
-      moduleIds: form.moduleIds
-    })
-    alert('Invois berhasil diterbitkan!')
-    showModal.value = false
-    await fetchData()
-  } catch (err) {
-    errorMessage.value = err.response?.data?.message || err.message || 'Gagal menerbitkan invois'
-  } finally {
-    isSubmitting.value = false
-  }
+  showConfirm('Konfirmasi', 'Simpan dan terbitkan invois ini?', async () => {
+    isSubmitting.value = true
+    errorMessage.value = ''
+    try {
+      await api.createInvoice({
+        schoolId: form.schoolId,
+        billingCycle: form.billingCycle,
+        moduleIds: form.moduleIds
+      })
+      showAlert('Sukses', 'Invois berhasil diterbitkan!', 'success')
+      showModal.value = false
+      await fetchData()
+    } catch (err) {
+      errorMessage.value = err.response?.data?.message || err.message || 'Gagal menerbitkan invois'
+    } finally {
+      isSubmitting.value = false
+    }
+  })
 }
 
 const markAsPaid = async (inv) => {
   const schoolName = inv.schoolName || inv.sekolah || inv.school?.name || 'Sekolah'
   const totalAmount = inv.total || inv.amount || inv.nominal || 0
   const confirmMsg = `Konfirmasi Pelunasan Invois:\n\nSekolah: ${schoolName}\nNominal: Rp ${formatNumber(totalAmount)}\n\nTindakan ini TIDAK DAPAT dibatalkan. Lanjutkan?`
-  
-  if (!confirm(confirmMsg)) return
 
-  const id = inv.id || inv._id
-  payingId.value = id
-  errorMessage.value = ''
+  showConfirm('Konfirmasi Pelunasan', confirmMsg, async () => {
+    const id = inv.id || inv._id
+    payingId.value = id
+    errorMessage.value = ''
 
-  try {
-    const paymentPayload = {
-      amount: Number(totalAmount),
-      paidAt: new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }),
-      method: 'bank_transfer',
-      note: 'Pelunasan manual oleh admin sistem'
+    try {
+      const paymentPayload = {
+        amount: Number(totalAmount),
+        paidAt: new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }),
+        method: 'bank_transfer',
+        note: 'Pelunasan manual oleh admin sistem'
+      }
+      await api.addInvoicePayment(id, paymentPayload)
+      showAlert('Sukses', 'Invois berhasil ditandai lunas!', 'success')
+      await fetchData()
+    } catch (err) {
+      const resData = err.response?.data
+      errorMessage.value = resData?.message || err.message || 'Gagal menandai invois sebagai lunas'
+    } finally {
+      payingId.value = null
     }
-    await api.addInvoicePayment(id, paymentPayload)
-    alert('Invois berhasil ditandai lunas!')
-    await fetchData()
-  } catch (err) {
-    const resData = err.response?.data
-    errorMessage.value = resData?.message || err.message || 'Gagal menandai invois sebagai lunas'
-  } finally {
-    payingId.value = null
-  }
+  })
 }
 
 const printInvois = async (inv) => {
@@ -282,7 +328,7 @@ const printInvois = async (inv) => {
     link.click()
     document.body.removeChild(link)
   } catch (err) {
-    alert('Gagal mengunduh PDF invois')
+    showAlert('Error', 'Gagal mengunduh PDF invois', 'error')
   }
 }
 
@@ -290,5 +336,6 @@ onMounted(() => {
   fetchData()
 })
 </script>
+
 
 
