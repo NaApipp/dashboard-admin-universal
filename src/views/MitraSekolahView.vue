@@ -102,20 +102,32 @@
           </div>
 
           <div class="flex justify-end gap-3 pt-2 border-t border-border">
-            <button @click="selectedMitra = null" class="px-4 py-2 bg-surface-subtle text-text-primary rounded-lg text-sm font-medium hover:bg-border">Batal</button>
-            <button @click="saveModules" :disabled="isUpdating" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 disabled:opacity-50">
+            <button @click="selectedMitra = null" class="px-4 py-2 bg-surface-subtle text-text-primary rounded-xl text-sm font-label hover:bg-border">Batal</button>
+            <button @click="saveModules" :disabled="isUpdating" class="px-4 py-2 bg-primary text-white rounded-xl text-sm font-label hover:bg-primary/90 disabled:opacity-50">
               {{ isUpdating ? 'Menyimpan...' : 'Simpan Perubahan Modul' }}
             </button>
           </div>
         </div>
       </div>
+
+      <!-- Global AppModal -->
+      <AppModal 
+        :is-open="modalConfig.isOpen"
+        :type="modalConfig.type"
+        :title="modalConfig.title"
+        :message="modalConfig.message"
+        :is-confirm="modalConfig.isConfirm"
+        @confirm="modalConfig.onConfirm"
+        @cancel="modalConfig.onCancel"
+      />
     </div>
   </AdminLayout>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import AdminLayout from '../components/AdminLayout.vue'
+import AppModal from '../components/AppModal.vue'
 import api from '../services/api'
 
 const mitraList = ref([])
@@ -127,6 +139,39 @@ const selectedMitra = ref(null)
 const allModules = ref([])
 const editingModuleIds = ref([])
 const isUpdating = ref(false)
+
+const modalConfig = reactive({
+  isOpen: false,
+  type: 'info',
+  title: '',
+  message: '',
+  isConfirm: false,
+  onConfirm: () => {},
+  onCancel: () => {}
+})
+
+const showAlert = (title, message, type = 'info') => {
+  modalConfig.isOpen = true
+  modalConfig.type = type
+  modalConfig.title = title
+  modalConfig.message = message
+  modalConfig.isConfirm = false
+  modalConfig.onConfirm = () => { modalConfig.isOpen = false }
+  modalConfig.onCancel = () => { modalConfig.isOpen = false }
+}
+
+const showConfirm = (title, message, onYes) => {
+  modalConfig.isOpen = true
+  modalConfig.type = 'confirm'
+  modalConfig.title = title
+  modalConfig.message = message
+  modalConfig.isConfirm = true
+  modalConfig.onConfirm = () => {
+    modalConfig.isOpen = false
+    onYes()
+  }
+  modalConfig.onCancel = () => { modalConfig.isOpen = false }
+}
 
 const fetchData = async () => {
   loading.value = true
@@ -157,19 +202,20 @@ const openDetail = async (mitra) => {
 }
 
 const saveModules = async () => {
-  if (!confirm(`Simpan perubahan modul untuk ${selectedMitra.value.name}?`)) return
-  isUpdating.value = true
-  try {
-    const id = selectedMitra.value.id || selectedMitra.value._id
-    await api.updateSchoolModules(id, editingModuleIds.value)
-    alert('Modul sekolah berhasil diperbarui!')
-    selectedMitra.value = null
-    await fetchData()
-  } catch (err) {
-    alert(err.response?.data?.message || err.message || 'Gagal memperbarui modul')
-  } finally {
-    isUpdating.value = false
-  }
+  showConfirm('Konfirmasi', `Simpan perubahan modul untuk ${selectedMitra.value.name}?`, async () => {
+    isUpdating.value = true
+    try {
+      const id = selectedMitra.value.id || selectedMitra.value._id
+      await api.updateSchoolModules(id, editingModuleIds.value)
+      showAlert('Sukses', 'Modul sekolah berhasil diperbarui!', 'success')
+      selectedMitra.value = null
+      await fetchData()
+    } catch (err) {
+      showAlert('Error', err.response?.data?.message || err.message || 'Gagal memperbarui modul', 'error')
+    } finally {
+      isUpdating.value = false
+    }
+  })
 }
 
 onMounted(() => {
