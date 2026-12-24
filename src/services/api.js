@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api-sims-v2.vercel.app/api'
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://api-sims-v2.vercel.app'
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -39,42 +39,87 @@ apiClient.interceptors.response.use(
 
 export default {
   login(credentials) {
-    return apiClient.post('/vendor_auth/login', credentials)
+    return apiClient.post('/api/vendor_auth/login', credentials)
   },
   logout() {
-    return apiClient.post('/vendor_auth/logout')
+    return apiClient.post('/api/vendor_auth/logout')
   },
   getProfile() {
-    return apiClient.get('/vendor_auth/profile')
+    return apiClient.get('/api/vendor_auth/me')
   },
-  getDashboardStats() {
-    return apiClient.get('/admin/dashboard/stats')
+  changePassword(data) {
+    return apiClient.post('/api/vendor_auth/change_password', data)
   },
-  getKonsultasiList(params) {
-    return apiClient.get('/admin/konsultasi', { params })
+  // Health
+  getHealth() {
+    return apiClient.get('/')
   },
-  updateKonsultasiStatus(id, status) {
-    return apiClient.patch(`/admin/konsultasi/${id}/status`, { status })
+
+  // Schools (MITRA_SERVICE.md / Swagger)
+  getSchoolsStats() {
+    return apiClient.get('/api/schools/stats')
   },
-  getMitraList(params) {
-    return apiClient.get('/admin/mitra', { params })
+  getSchools(params) {
+    return apiClient.get('/api/schools', { params })
   },
-  createMitra(data) {
-    return apiClient.post('/admin/mitra', data)
+  getSchoolById(id) {
+    return apiClient.get(`/api/schools/${id}`)
   },
-  getInvoisList(params) {
-    return apiClient.get('/admin/invois', { params })
+  createSchool(data) {
+    return apiClient.post('/api/schools', data)
   },
-  createInvois(data) {
-    return apiClient.post('/admin/invois', data)
+  updateSchoolModules(id, moduleIds) {
+    return apiClient.put(`/api/schools/${id}/modules`, { moduleIds })
   },
-  getFaqList() {
-    return apiClient.get('/admin/faq')
+
+  // Module (MITRA_SERVICE.md / Swagger)
+  getModules() {
+    return apiClient.get('/api/module')
   },
-  saveFaq(data) {
-    return apiClient.post('/admin/faq', data)
+
+  // Message (FE_SETUP.md / Swagger)
+  getMessageList(params) {
+    return apiClient.get('/api/message', { params })
   },
-  getServerHealth() {
-    return apiClient.get('/admin/server/health')
-  }
+  createMessage(data) {
+    return apiClient.post('/api/message', data)
+  },
+
+  // Vendor Admin (FE_SETUP.md / Swagger)
+  getVendorAdmins(params) {
+    return apiClient.get('/api/vendor_admin', { params })
+  },
+  createVendorAdmin(data) {
+    return apiClient.post('/api/vendor_admin', data)
+  },
+  getVendorAdminById(id) {
+    return apiClient.get(`/api/vendor_admin/${id}`)
+  },
+  updateVendorAdmin(id, data) {
+    return apiClient.patch(`/api/vendor_admin/${id}`, data)
+  },
+  deleteVendorAdmin(id) {
+    return apiClient.delete(`/api/vendor_admin/${id}`)
+  },
+  getInvoicesStats() {
+    return apiClient.get('/api/invoices/stats')
+  },
+  getInvoices(params) {
+    return apiClient.get('/api/invoices', { params })
+  },
+  previewInvoice(data) {
+    return apiClient.post('/api/invoices/preview', data)
+  },
+  createInvoice(data) {
+    return apiClient.post('/api/invoices', data)
+  },
+  downloadInvoicePdf(id) {
+    return apiClient.get(`/api/invoices/${id}/pdf`, { responseType: 'blob' })
+  },
+  addInvoicePayment(id, data) {
+    return apiClient.post(`/api/invoices/${id}/payments`, data)
+  },
+  sendInvoiceReminder(id) {
+    return apiClient.post(`/api/invoices/${id}/reminders`)
+  },
 }
