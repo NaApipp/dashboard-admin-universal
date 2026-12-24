@@ -15,15 +15,15 @@
       <div v-if="stats" class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
           <p class="text-xs text-text-secondary">Total Invois</p>
-          <p class="text-xl font-bold font-mono text-text-primary">{{ stats.totalInvoices || stats.total || 0 }}</p>
+          <p class="text-xl font-bold font-mono text-text-primary">{{ stats.totalInvoices ?? stats.total ?? stats.count ?? 0 }}</p>
         </div>
         <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
           <p class="text-xs text-text-secondary">Lunas</p>
-          <p class="text-xl font-bold font-mono text-success">{{ stats.paidCount || stats.paid || 0 }}</p>
+          <p class="text-xl font-bold font-mono text-success">{{ stats.paidCount ?? stats.paid ?? stats.lunas ?? 0 }}</p>
         </div>
         <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
           <p class="text-xs text-text-secondary">Belum Lunas / Pending</p>
-          <p class="text-xl font-bold font-mono text-warning">{{ stats.unpaidCount || stats.unpaid || 0 }}</p>
+          <p class="text-xl font-bold font-mono text-warning">{{ stats.unpaidCount ?? stats.unpaid ?? stats.pending ?? 0 }}</p>
         </div>
       </div>
 
@@ -49,16 +49,19 @@
           </thead>
           <tbody class="divide-y divide-border text-sm">
             <tr v-for="inv in invoisList" :key="inv.id || inv._id" class="hover:bg-background/50 transition-colors">
-              <td class="p-4 font-mono font-bold text-primary">{{ inv.invoiceNumber || inv.nomor }}</td>
-              <td class="p-4 font-medium text-text-primary">{{ inv.schoolName || inv.sekolah || inv.school?.name }}</td>
-              <td class="p-4 font-mono text-text-primary">Rp {{ formatNumber(inv.total || inv.nominal || 0) }}</td>
+              <td class="p-4 font-mono font-bold text-primary">{{ inv.invoiceNumber || inv.number || inv.nomor || inv.id || '-' }}</td>
+              <td class="p-4 font-medium text-text-primary">{{ inv.schoolName || inv.sekolah || inv.school?.name || '-' }}</td>
+              <td class="p-4 font-mono text-text-primary">Rp {{ formatNumber(inv.total || inv.amount || inv.nominal || 0) }}</td>
               <td class="p-4 text-text-secondary font-mono text-xs">{{ formatDate(inv.dueDate || inv.jatuhTempo) }}</td>
               <td class="p-4">
                 <span :class="(inv.status === 'paid' || inv.status === 'Lunas') ? 'bg-success-soft text-on-success-soft' : 'bg-warning-soft text-on-warning-soft'" class="px-2.5 py-1 rounded-full text-xs font-medium">
                   {{ inv.status === 'paid' ? 'Lunas' : (inv.status === 'unpaid' ? 'Belum Lunas' : (inv.status || 'Pending')) }}
                 </span>
               </td>
-              <td class="p-4 text-right">
+              <td class="p-4 text-right space-x-2">
+                <button v-if="inv.status === 'unpaid'" @click="markAsPaid(inv)" :disabled="payingId === (inv.id || inv._id)" class="px-3 py-1.5 bg-success-soft text-success rounded-lg text-xs font-medium hover:bg-success hover:text-white transition-colors disabled:opacity-50">
+                  {{ payingId === (inv.id || inv._id) ? 'Memproses...' : 'Tandai Lunas' }}
+                </button>
                 <button @click="printInvois(inv)" class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors">
                   Unduh PDF
                 </button>
@@ -139,6 +142,7 @@ const loading = ref(false)
 const errorMessage = ref('')
 const showModal = ref(false)
 const isSubmitting = ref(false)
+const payingId = ref(null)
 const previewResult = ref(null)
 
 const form = reactive({
@@ -236,6 +240,35 @@ const createInvoice = async () => {
   }
 }
 
+const markAsPaid = async (inv) => {
+  const schoolName = inv.schoolName || inv.sekolah || inv.school?.name || 'Sekolah'
+  const totalAmount = inv.total || inv.amount || inv.nominal || 0
+  const confirmMsg = `Konfirmasi Pelunasan Invois:\n\nSekolah: ${schoolName}\nNominal: Rp ${formatNumber(totalAmount)}\n\nTindakan ini TIDAK DAPAT dibatalkan. Lanjutkan?`
+  
+  if (!confirm(confirmMsg)) return
+
+  const id = inv.id || inv._id
+  payingId.value = id
+  errorMessage.value = ''
+
+  try {
+    const paymentPayload = {
+      amount: Number(totalAmount),
+      paidAt: new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }),
+      method: 'bank_transfer',
+      note: 'Pelunasan manual oleh admin sistem'
+    }
+    await api.addInvoicePayment(id, paymentPayload)
+    alert('Invois berhasil ditandai lunas!')
+    await fetchData()
+  } catch (err) {
+    const resData = err.response?.data
+    errorMessage.value = resData?.message || err.message || 'Gagal menandai invois sebagai lunas'
+  } finally {
+    payingId.value = null
+  }
+}
+
 const printInvois = async (inv) => {
   const id = inv.id || inv._id
   try {
@@ -244,7 +277,7 @@ const printInvois = async (inv) => {
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.setAttribute('download', `${inv.invoiceNumber || 'invois'}.pdf`)
+    link.setAttribute('download', `${inv.invoiceNumber || inv.number || 'invois'}.pdf`)
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -257,4 +290,5 @@ onMounted(() => {
   fetchData()
 })
 </script>
+
 
