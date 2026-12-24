@@ -15,15 +15,15 @@
       <div v-if="stats" class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
           <p class="text-xs text-text-secondary">Total Invois</p>
-          <p class="text-xl font-bold font-mono text-text-primary">{{ stats.totalInvoices ?? stats.total ?? stats.count ?? 0 }}</p>
+          <p class="text-xl font-bold font-mono text-text-primary">{{ stats.total ?? stats.totalInvoices ?? stats.count ?? 0 }}</p>
         </div>
         <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
           <p class="text-xs text-text-secondary">Lunas</p>
-          <p class="text-xl font-bold font-mono text-success">{{ stats.paidCount ?? stats.paid ?? stats.lunas ?? 0 }}</p>
+          <p class="text-xl font-bold font-mono text-success">{{ stats.paid ?? stats.paidCount ?? stats.lunas ?? 0 }}</p>
         </div>
         <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
           <p class="text-xs text-text-secondary">Belum Lunas / Pending</p>
-          <p class="text-xl font-bold font-mono text-warning">{{ stats.unpaidCount ?? stats.unpaid ?? stats.pending ?? 0 }}</p>
+          <p class="text-xl font-bold font-mono text-warning">{{ stats.unpaid ?? stats.unpaidCount ?? stats.pending ?? 0 }}</p>
         </div>
       </div>
 
@@ -36,13 +36,14 @@
       <div class="bg-surface rounded-xl border border-border overflow-hidden shadow-sm">
         <div v-if="loading" class="p-8 text-center text-text-secondary text-sm">Memuat data invois...</div>
         <div v-else-if="invoisList.length === 0" class="p-8 text-center text-text-secondary text-sm">Tidak ada data invois.</div>
-        <table v-else class="w-full text-left border-collapse">
+        <div v-else class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[700px]">
           <thead>
             <tr class="bg-surface-subtle border-b border-border text-xs font-semibold text-text-secondary uppercase">
               <th class="p-4">No. Invois</th>
               <th class="p-4">Mitra Sekolah</th>
-              <th class="p-4">Nominal Tagihan</th>
-              <th class="p-4">Jatuh Tempo</th>
+              <th class="p-4 whitespace-nowrap">Nominal Tagihan</th>
+              <th class="p-4 whitespace-nowrap">Jatuh Tempo</th>
               <th class="p-4">Status Pembayaran</th>
               <th class="p-4 text-right">Aksi</th>
             </tr>
@@ -51,24 +52,27 @@
             <tr v-for="inv in invoisList" :key="inv.id || inv._id" class="hover:bg-background/50 transition-colors">
               <td class="p-4 font-mono font-bold text-primary">{{ inv.invoiceNumber || inv.number || inv.nomor || inv.id || '-' }}</td>
               <td class="p-4 font-medium text-text-primary">{{ inv.schoolName || inv.sekolah || inv.school?.name || '-' }}</td>
-              <td class="p-4 font-mono text-text-primary">Rp {{ formatNumber(inv.total || inv.amount || inv.nominal || 0) }}</td>
-              <td class="p-4 text-text-secondary font-mono text-xs">{{ formatDate(inv.dueDate || inv.jatuhTempo) }}</td>
+              <td class="p-4 font-mono text-text-primary whitespace-nowrap">Rp {{ formatNumber(inv.total || inv.amount || inv.nominal || 0) }}</td>
+              <td class="p-4 text-text-secondary font-mono text-xs whitespace-nowrap">{{ formatDate(inv.dueDate || inv.jatuhTempo) }}</td>
               <td class="p-4">
-                <span :class="(inv.status === 'paid' || inv.status === 'Lunas') ? 'bg-success-soft text-on-success-soft' : 'bg-warning-soft text-on-warning-soft'" class="px-2.5 py-1 rounded-full text-xs font-medium">
+                <span :class="(inv.status === 'paid' || inv.status === 'Lunas') ? 'bg-success-soft text-on-success-soft' : 'bg-warning-soft text-on-warning-soft'" class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap">
                   {{ inv.status === 'paid' ? 'Lunas' : (inv.status === 'unpaid' ? 'Belum Lunas' : (inv.status || 'Pending')) }}
                 </span>
               </td>
-              <td class="p-4 text-right space-x-2">
-                <button @click="markAsPaid(inv)" :disabled="payingId === (inv.id || inv._id)" class="px-3 py-1.5 bg-success-soft text-success rounded-lg text-xs font-medium hover:bg-success hover:text-white transition-colors disabled:opacity-50">
-                  {{ payingId === (inv.id || inv._id) ? 'Memproses...' : 'Tandai Lunas' }}
-                </button>
-                <button @click="printInvois(inv)" class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors">
-                  Unduh PDF
-                </button>
+              <td class="p-4 text-right">
+                <div class="flex items-center justify-end gap-2 flex-nowrap">
+                  <button v-if="inv.status !== 'paid' && inv.status !== 'Lunas'" @click="markAsPaid(inv)" :disabled="payingId === (inv.id || inv._id)" class="px-3 py-1.5 bg-success-soft text-success rounded-lg text-xs font-medium hover:bg-success hover:text-white transition-colors disabled:opacity-50 whitespace-nowrap">
+                    {{ payingId === (inv.id || inv._id) ? 'Memproses...' : 'Tandai Lunas' }}
+                  </button>
+                  <button @click="printInvois(inv)" class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors whitespace-nowrap">
+                    Unduh PDF
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
 
       <!-- Modal Buat Invois Baru -->
