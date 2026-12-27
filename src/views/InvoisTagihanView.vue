@@ -54,15 +54,26 @@
               <td class="p-4 font-mono text-text-primary">Rp {{ formatNumber(inv.total || inv.amount || inv.nominal || 0) }}</td>
               <td class="p-4 text-text-secondary font-mono text-xs">{{ formatDate(inv.dueDate || inv.jatuhTempo) }}</td>
               <td class="p-4">
-                <span :class="(inv.status === 'paid' || inv.status === 'Lunas') ? 'bg-success-soft text-on-success-soft' : 'bg-warning-soft text-on-warning-soft'" class="px-2.5 py-1 rounded-full text-xs font-medium">
-                  {{ inv.status === 'paid' ? 'Lunas' : (inv.status === 'unpaid' ? 'Belum Lunas' : (inv.status || 'Pending')) }}
+                <span
+                  :class="isPaidInvoice(inv) ? 'bg-success-soft text-on-success-soft' : 'bg-warning-soft text-on-warning-soft'"
+                  class="px-2.5 py-1 rounded-full text-xs font-medium"
+                >
+                  {{ formatStatusLabel(inv) }}
                 </span>
               </td>
               <td class="p-4 text-right space-x-2">
-                <button @click="markAsPaid(inv)" :disabled="payingId === (inv.id || inv._id)" class="px-3 py-1.5 bg-success-soft text-success rounded-lg text-xs font-medium hover:bg-success hover:text-white transition-colors disabled:opacity-50">
+                <button
+                  v-if="!isPaidInvoice(inv)"
+                  @click="markAsPaid(inv)"
+                  :disabled="payingId === (inv.id || inv._id)"
+                  class="px-3 py-1.5 bg-success-soft text-success rounded-lg text-xs font-medium hover:bg-success hover:text-white transition-colors disabled:opacity-50"
+                >
                   {{ payingId === (inv.id || inv._id) ? 'Memproses...' : 'Tandai Lunas' }}
                 </button>
-                <button @click="printInvois(inv)" class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors">
+                <button
+                  @click="printInvois(inv)"
+                  class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors"
+                >
                   Unduh PDF
                 </button>
               </td>
@@ -127,7 +138,7 @@
       </div>
 
       <!-- Global AppModal -->
-      <AppModal 
+      <AppModal
         :is-open="modalConfig.isOpen"
         :type="modalConfig.type"
         :title="modalConfig.title"
@@ -195,6 +206,25 @@ const form = reactive({
   billingCycle: 'yearly',
   moduleIds: []
 })
+
+const isPaidInvoice = (inv) => {
+  const rawStatus = String(
+    inv?.status ?? inv?.paymentStatus ?? inv?.payment_status ?? ''
+  ).toLowerCase()
+
+  return (
+    inv?.isPaid === true ||
+    inv?.paid === true ||
+    ['paid', 'lunas', 'settled', 'completed'].includes(rawStatus)
+  )
+}
+
+const formatStatusLabel = (inv) => {
+  if (isPaidInvoice(inv)) return 'Lunas'
+  const rawStatus = String(inv?.status || '').toLowerCase()
+  if (rawStatus === 'unpaid') return 'Belum Lunas'
+  return inv?.status || 'Pending'
+}
 
 const formatNumber = (val) => {
   return Number(val || 0).toLocaleString('id-ID')
@@ -287,6 +317,8 @@ const createInvoice = async () => {
 }
 
 const markAsPaid = async (inv) => {
+  if (isPaidInvoice(inv)) return
+
   const schoolName = inv.schoolName || inv.sekolah || inv.school?.name || 'Sekolah'
   const totalAmount = inv.total || inv.amount || inv.nominal || 0
   const confirmMsg = `Sekolah: ${schoolName}\nNominal: Rp ${formatNumber(totalAmount)}\n\nTindakan ini **TIDAK DAPAT** dibatalkan. Lanjutkan?`
@@ -327,6 +359,7 @@ const printInvois = async (inv) => {
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
   } catch (err) {
     showAlert('Error', 'Gagal mengunduh PDF invois', 'error')
   }
@@ -336,6 +369,3 @@ onMounted(() => {
   fetchData()
 })
 </script>
-
-
-
