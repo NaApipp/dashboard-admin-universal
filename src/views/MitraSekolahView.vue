@@ -56,13 +56,17 @@
                 <p class="font-mono text-xs text-text-primary">{{ mitra.npsn }}</p>
                 <span class="px-2 py-0.5 rounded bg-surface-subtle text-xs text-text-secondary">{{ mitra.level || mitra.jenjang || '-' }}</span>
               </td>
-              <td class="p-4">
-                <p class="font-medium text-text-primary">{{ mitra.picName || mitra.pic || '-' }}</p>
-                <p class="text-xs text-text-secondary">{{ mitra.picEmail || mitra.kontak || '-' }}</p>
+              <td class="p-4 text-xs leading-relaxed">
+                <template v-for="contact in [getPicContact(mitra)]" :key="contact.email || contact.whatsapp || contact.name">
+                  <p v-if="contact.name" class="font-medium text-text-primary">{{ contact.name }}</p>
+                  <p v-if="contact.email" class="text-text-secondary">{{ contact.email }}</p>
+                  <p v-if="contact.whatsapp" class="font-mono text-text-secondary">{{ contact.whatsapp }}</p>
+                  <span v-if="!contact.name && !contact.email && !contact.whatsapp" class="text-text-secondary">-</span>
+                </template>
               </td>
               <td class="p-4">
                 <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-success-soft text-on-success-soft">
-                  {{ mitra.status || 'Aktif' }}
+                  {{ formatStatus(mitra.status) }}
                 </span>
               </td>
               <td class="p-4 text-right">
@@ -87,7 +91,12 @@
             <div class="bg-surface-subtle p-3 rounded-lg border border-border space-y-1 text-xs">
               <p><strong>NPSN:</strong> {{ selectedMitra.npsn }}</p>
               <p><strong>Jenjang:</strong> {{ selectedMitra.level || '-' }}</p>
-              <p><strong>PIC:</strong> {{ selectedMitra.picName || '-' }} ({{ selectedMitra.picPhone || '-' }})</p>
+              <p>
+                <strong>PIC:</strong>
+                {{ getPicContact(selectedMitra).name || '-' }}
+                <span v-if="getPicContact(selectedMitra).whatsapp">({{ getPicContact(selectedMitra).whatsapp }})</span>
+                <span v-if="getPicContact(selectedMitra).email">· {{ getPicContact(selectedMitra).email }}</span>
+              </p>
             </div>
 
             <div>
@@ -111,7 +120,7 @@
       </div>
 
       <!-- Global AppModal -->
-      <AppModal 
+      <AppModal
         :is-open="modalConfig.isOpen"
         :type="modalConfig.type"
         :title="modalConfig.title"
@@ -173,6 +182,69 @@ const showConfirm = (title, message, onYes) => {
   modalConfig.onCancel = () => { modalConfig.isOpen = false }
 }
 
+const parseJsonObject = (raw) => {
+  if (!raw) return null
+  if (typeof raw === 'object') return raw
+  if (typeof raw !== 'string') return null
+
+  const trimmed = raw.trim()
+  if (!trimmed.startsWith('{')) return null
+  try {
+    return JSON.parse(trimmed)
+  } catch {
+    return null
+  }
+}
+
+const getPicContact = (mitra) => {
+  if (!mitra) return { name: '', email: '', whatsapp: '' }
+
+  const candidateFields = [
+    mitra.picContact,
+    mitra.contact,
+    mitra.pic,
+    mitra.kontak,
+    mitra.picEmail
+  ]
+
+  let parsed = {}
+  for (const field of candidateFields) {
+    const obj = parseJsonObject(field)
+    if (obj) {
+      parsed = { ...parsed, ...obj }
+      break
+    }
+  }
+
+  const name =
+    parsed.name ||
+    parsed.picName ||
+    (typeof mitra.picName === 'string' && !parseJsonObject(mitra.picName) ? mitra.picName : '') ||
+    (typeof mitra.pic === 'string' && !parseJsonObject(mitra.pic) ? mitra.pic : '')
+
+  const email =
+    parsed.email ||
+    parsed.picEmail ||
+    (typeof mitra.picEmail === 'string' && !parseJsonObject(mitra.picEmail) ? mitra.picEmail : '')
+
+  const whatsapp =
+    parsed.whatsapp ||
+    parsed.phone ||
+    parsed.picPhone ||
+    mitra.picPhone ||
+    mitra.whatsapp ||
+    ''
+
+  return { name, email, whatsapp }
+}
+
+const formatStatus = (status) => {
+  if (!status) return 'Aktif'
+  const normalized = String(status).toLowerCase()
+  if (normalized === 'paid' || normalized === 'active') return 'Aktif'
+  return status
+}
+
 const fetchData = async () => {
   loading.value = true
   errorMessage.value = ''
@@ -222,4 +294,3 @@ onMounted(() => {
   fetchData()
 })
 </script>
-
