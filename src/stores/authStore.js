@@ -9,7 +9,15 @@ export const useAuthStore = defineStore('auth', () => {
   const errorMessage = ref('')
 
   const isAuthenticated = computed(() => !!token.value)
-  const adminName = computed(() => profile.value?.name || profile.value?.nama || 'Administrator SIMS')
+  const adminName = computed(() =>
+    profile.value?.fullName ||
+    profile.value?.fullname ||
+    profile.value?.name ||
+    profile.value?.nama ||
+    profile.value?.username ||
+    'Administrator SIMS'
+  )
+  const adminUsername = computed(() => profile.value?.username || '')
   const adminEmail = computed(() => profile.value?.email || 'admin@sims.id')
   const adminRole = computed(() => profile.value?.role || 'Super Admin')
 
@@ -18,7 +26,7 @@ export const useAuthStore = defineStore('auth', () => {
     errorMessage.value = ''
     try {
       const response = await api.login(credentials)
-      
+
       // Strict API Response Validation
       const authToken = response.data?.token || response.data?.access_token || response.data?.data?.token
       const adminData = response.data?.user || response.data?.admin || response.data?.profile || response.data?.data
@@ -85,6 +93,7 @@ export const useAuthStore = defineStore('auth', () => {
     errorMessage,
     isAuthenticated,
     adminName,
+    adminUsername,
     adminEmail,
     adminRole,
     login,

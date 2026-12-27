@@ -27,7 +27,7 @@
           <!-- Kelompok 1: Operasional -->
           <div class="flex flex-col gap-1">
             <span class="px-2 font-label text-xs text-text-muted uppercase tracking-wider mb-1">Operasional</span>
-            
+
             <router-link to="/dashboard" class="w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors text-left text-sm font-medium" :class="currentRoute === '/dashboard' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'">
               <span class="flex items-center gap-3">
                 <LayoutDashboard :size="16" class="shrink-0" />
@@ -77,7 +77,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <p class="font-label text-xs text-on-secondary truncate font-semibold">{{ adminName }}</p>
-            <p class="font-body text-[11px] text-border-strong truncate">{{ adminRole }}</p>
+            <p class="font-body text-[11px] text-border-strong truncate">{{ adminMeta }}</p>
           </div>
         </div>
         <button @click="handleLogout" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-surface/10 text-border-strong hover:text-on-secondary hover:bg-surface/15 text-xs font-semibold transition-colors">
@@ -112,13 +112,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
 import api from '../services/api'
-import { 
-  Terminal, LayoutDashboard, Inbox, Building2, PlusCircle, 
-  Receipt, LogOut 
+import {
+  Terminal, LayoutDashboard, Inbox, Building2, PlusCircle,
+  Receipt, LogOut
 } from '@lucide/vue'
 
 defineProps({
@@ -129,14 +129,60 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const sidebarCounts = ref(null)
+const storedProfile = ref(null)
+
+const readStoredProfile = () => {
+  try {
+    const raw =
+      localStorage.getItem('sims_admin_profile') ||
+      sessionStorage.getItem('sims_admin_profile')
+    storedProfile.value = raw ? JSON.parse(raw) : null
+  } catch {
+    storedProfile.value = null
+  }
+}
 
 const currentRoute = computed(() => route.path)
-const adminName = computed(() => authStore.adminName)
-const adminRole = computed(() => authStore.adminRole || 'Admin Sistem')
+
+const profileSource = computed(() => ({
+  ...(storedProfile.value || {}),
+  ...(authStore.user || {})
+}))
+
+const adminName = computed(() => {
+  const p = profileSource.value
+  return (
+    authStore.adminName ||
+    p.fullName ||
+    p.fullname ||
+    p.name ||
+    p.username ||
+    'Administrator SIMS'
+  )
+})
+
+const adminUsername = computed(() => {
+  return profileSource.value.username || authStore.username || ''
+})
+
+const adminRole = computed(() => {
+  return authStore.adminRole || profileSource.value.role || 'Admin Sistem'
+})
+
+const adminMeta = computed(() => {
+  const parts = []
+  if (adminUsername.value) parts.push(`@${adminUsername.value}`)
+  if (adminRole.value) parts.push(adminRole.value)
+  return parts.join(' · ') || 'Admin Sistem'
+})
+
 const adminInitials = computed(() => {
-  const name = adminName.value || 'AR'
-  const parts = name.split(' ')
-  return parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : name.substring(0, 2).toUpperCase()
+  const name = String(adminName.value || 'AS').trim()
+  const parts = name.split(/\s+/).filter(Boolean)
+  if (parts.length > 1) {
+    return (parts[0][0] + parts[1][0]).toUpperCase()
+  }
+  return name.substring(0, 2).toUpperCase()
 })
 
 const fetchSidebarCounts = async () => {
@@ -148,13 +194,27 @@ const fetchSidebarCounts = async () => {
   }
 }
 
+watch(() => route.fullPath, () => {
+  readStoredProfile()
+})
+
 onMounted(() => {
+  readStoredProfile()
   fetchSidebarCounts()
+  window.addEventListener('storage', readStoredProfile)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('storage', readStoredProfile)
 })
 
 const handleLogout = async () => {
   await authStore.logout()
+  for (const key of ['sims_admin_auth', 'sims_admin_profile', 'sims_admin_token']) {
+    localStorage.removeItem(key)
+    sessionStorage.removeItem(key)
+  }
+  storedProfile.value = null
   router.push('/login')
 }
 </script>
-
