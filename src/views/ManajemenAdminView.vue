@@ -1,7 +1,6 @@
 <template>
   <AdminLayout page-title="Manajemen Admin">
     <div class="space-y-6">
-      <!-- Header & Action -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 class="text-lg font-bold text-text-primary">Daftar Akun Admin</h2>
@@ -18,9 +17,8 @@
         </button>
       </div>
 
-      <!-- Feedback Banner -->
       <div
-        v-if="feedback.message"
+        v-if="feedback.message && !showModal"
         :class="[
           'px-4 py-3 rounded-md text-xs font-medium flex items-center justify-between',
           feedback.type === 'error'
@@ -32,7 +30,6 @@
         <button @click="feedback.message = ''" class="text-xs underline">Tutup</button>
       </div>
 
-      <!-- Filter Bar -->
       <div class="bg-surface border border-border rounded-lg p-4 flex flex-col sm:flex-row gap-3">
         <input
           v-model="searchQuery"
@@ -51,7 +48,6 @@
         </select>
       </div>
 
-      <!-- Table -->
       <div class="bg-surface border border-border rounded-lg overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -60,18 +56,19 @@
                 <th class="px-4 py-3 font-semibold">Nama</th>
                 <th class="px-4 py-3 font-semibold">Username</th>
                 <th class="px-4 py-3 font-semibold">Email</th>
+                <th class="px-4 py-3 font-semibold">No. Telepon</th>
                 <th class="px-4 py-3 font-semibold">Role</th>
                 <th class="px-4 py-3 font-semibold text-right">Aksi</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-border text-sm">
               <tr v-if="isLoading">
-                <td colspan="5" class="px-4 py-8 text-center text-text-secondary">
+                <td colspan="6" class="px-4 py-8 text-center text-text-secondary">
                   Memuat data admin...
                 </td>
               </tr>
               <tr v-else-if="filteredAdmins.length === 0">
-                <td colspan="5" class="px-4 py-8 text-center text-text-secondary">
+                <td colspan="6" class="px-4 py-8 text-center text-text-secondary">
                   Belum ada data admin yang sesuai.
                 </td>
               </tr>
@@ -94,6 +91,9 @@
                 </td>
                 <td class="px-4 py-3 text-text-secondary">
                   {{ admin.email || '-' }}
+                </td>
+                <td class="px-4 py-3 font-mono text-xs text-text-secondary">
+                  {{ getAdminPhone(admin) }}
                 </td>
                 <td class="px-4 py-3">
                   <span
@@ -129,12 +129,12 @@
       </div>
     </div>
 
-    <!-- Modal Tambah / Edit Admin -->
     <div
       v-if="showModal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto"
+      @click.self="closeModal"
     >
-      <div class="bg-surface border border-border rounded-xl w-full max-w-md shadow-xl">
+      <div class="bg-surface border border-border rounded-xl w-full max-w-md shadow-xl my-auto">
         <div class="px-5 py-4 border-b border-border flex items-center justify-between">
           <h3 class="font-bold text-text-primary">
             {{ isEditing ? 'Edit Akun Admin' : 'Tambah Admin Baru' }}
@@ -145,6 +145,19 @@
         </div>
 
         <form @submit.prevent="handleSubmit" class="p-5 space-y-4">
+          <!-- Error API di dalam modal -->
+          <div
+            v-if="modalError"
+            class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs space-y-1"
+          >
+            <p class="font-semibold">{{ modalError }}</p>
+            <ul v-if="fieldErrorsList.length" class="list-disc list-inside space-y-0.5">
+              <li v-for="(err, idx) in fieldErrorsList" :key="idx">
+                {{ err.field ? `${err.field}: ` : '' }}{{ err.message }}
+              </li>
+            </ul>
+          </div>
+
           <div>
             <label class="block text-xs font-semibold text-text-secondary mb-1">Nama Lengkap</label>
             <input
@@ -154,6 +167,7 @@
               placeholder="Contoh: Budi Santoso"
               class="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
+            <p v-if="fieldErrors.fullName" class="mt-1 text-xs text-red-600">{{ fieldErrors.fullName }}</p>
           </div>
 
           <div>
@@ -165,6 +179,7 @@
               placeholder="Contoh: budi_staff"
               class="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
+            <p v-if="fieldErrors.username" class="mt-1 text-xs text-red-600">{{ fieldErrors.username }}</p>
           </div>
 
           <div>
@@ -176,6 +191,19 @@
               placeholder="budi@sims.id"
               class="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
+            <p v-if="fieldErrors.email" class="mt-1 text-xs text-red-600">{{ fieldErrors.email }}</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-text-secondary mb-1">Nomor Telepon</label>
+            <input
+              v-model="form.phoneNumber"
+              type="tel"
+              required
+              placeholder="Contoh: 081234567890"
+              class="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+            <p v-if="fieldErrors.phoneNumber" class="mt-1 text-xs text-red-600">{{ fieldErrors.phoneNumber }}</p>
           </div>
 
           <div>
@@ -189,6 +217,7 @@
                 {{ r.label }}
               </option>
             </select>
+            <p v-if="fieldErrors.role" class="mt-1 text-xs text-red-600">{{ fieldErrors.role }}</p>
           </div>
 
           <div>
@@ -205,6 +234,7 @@
               placeholder="Minimal 6 karakter"
               class="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
+            <p v-if="fieldErrors.password" class="mt-1 text-xs text-red-600">{{ fieldErrors.password }}</p>
           </div>
 
           <div class="pt-2 flex items-center justify-end gap-2">
@@ -253,14 +283,21 @@ const showModal = ref(false)
 const isEditing = ref(false)
 const editingId = ref(null)
 const feedback = ref({ type: '', message: '' })
+const modalError = ref('')
+const fieldErrors = ref({})
 
 const form = ref({
   fullName: '',
   username: '',
   email: '',
+  phoneNumber: '',
   role: 'staff',
   password: ''
 })
+
+const fieldErrorsList = computed(() =>
+  Object.entries(fieldErrors.value).map(([field, message]) => ({ field, message }))
+)
 
 function getAdminId(admin) {
   return admin?._id ?? admin?.id ?? null
@@ -270,15 +307,25 @@ function getAdminName(admin) {
   return admin?.fullName || admin?.fullname || admin?.name || admin?.nama || '-'
 }
 
+function getAdminPhone(admin) {
+  return admin?.phoneNumber || admin?.phone_number || admin?.phone || admin?.no_hp || '-'
+}
+
 const filteredAdmins = computed(() => {
   return admins.value.filter((item) => {
     const q = searchQuery.value.trim().toLowerCase()
     const name = String(getAdminName(item)).toLowerCase()
     const username = String(item.username || '').toLowerCase()
     const email = String(item.email || '').toLowerCase()
+    const phone = String(getAdminPhone(item)).toLowerCase()
     const role = String(item.role || '').toLowerCase()
 
-    const matchQuery = !q || name.includes(q) || username.includes(q) || email.includes(q)
+    const matchQuery =
+      !q ||
+      name.includes(q) ||
+      username.includes(q) ||
+      email.includes(q) ||
+      phone.includes(q)
     const matchRole = !filterRole.value || role === filterRole.value
     return matchQuery && matchRole
   })
@@ -321,8 +368,31 @@ function extractAdminList(responseData) {
     root?.users,
     root?.vendor_admins
   ]
-  const found = candidates.find((candidate) => Array.isArray(candidate))
-  return found || []
+  return candidates.find((candidate) => Array.isArray(candidate)) || []
+}
+
+function resetModalErrors() {
+  modalError.value = ''
+  fieldErrors.value = {}
+}
+
+function applyApiValidationErrors(error) {
+  const data = error?.response?.data || {}
+  const errs = Array.isArray(data.errors) ? data.errors : []
+  const mapped = {}
+
+  for (const item of errs) {
+    if (item?.field) {
+      mapped[item.field] = item.message || 'Input tidak valid.'
+    }
+  }
+
+  fieldErrors.value = mapped
+  modalError.value =
+    data.message_tittle ||
+    data.message_title ||
+    data.message ||
+    (errs.length ? 'Validasi gagal, cek isian form.' : 'Gagal menyimpan data admin.')
 }
 
 async function fetchAdmins() {
@@ -341,19 +411,31 @@ async function fetchAdmins() {
 }
 
 function openCreateModal() {
+  resetModalErrors()
   isEditing.value = false
   editingId.value = null
-  form.value = { fullName: '', username: '', email: '', role: 'staff', password: '' }
+  form.value = {
+    fullName: '',
+    username: '',
+    email: '',
+    phoneNumber: '',
+    role: 'staff',
+    password: ''
+  }
   showModal.value = true
 }
 
 function openEditModal(admin) {
+  resetModalErrors()
   isEditing.value = true
   editingId.value = getAdminId(admin)
+  const currentName = getAdminName(admin)
+  const currentPhone = getAdminPhone(admin)
   form.value = {
-    fullName: getAdminName(admin) === '-' ? '' : getAdminName(admin),
+    fullName: currentName === '-' ? '' : currentName,
     username: admin.username || '',
     email: admin.email || '',
+    phoneNumber: currentPhone === '-' ? '' : currentPhone,
     role: admin.role || 'staff',
     password: ''
   }
@@ -362,16 +444,20 @@ function openEditModal(admin) {
 
 function closeModal() {
   showModal.value = false
+  resetModalErrors()
 }
 
 async function handleSubmit() {
   isSubmitting.value = true
+  resetModalErrors()
   feedback.value = { type: '', message: '' }
+
   try {
     const payload = {
       fullName: form.value.fullName.trim(),
       username: form.value.username.trim(),
       email: form.value.email.trim(),
+      phoneNumber: form.value.phoneNumber.trim(),
       role: form.value.role
     }
     if (form.value.password) {
@@ -389,10 +475,7 @@ async function handleSubmit() {
     closeModal()
     await fetchAdmins()
   } catch (error) {
-    feedback.value = {
-      type: 'error',
-      message: error.response?.data?.message || 'Gagal menyimpan data admin.'
-    }
+    applyApiValidationErrors(error)
   } finally {
     isSubmitting.value = false
   }
