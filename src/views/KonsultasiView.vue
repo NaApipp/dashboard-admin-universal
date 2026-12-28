@@ -109,7 +109,7 @@
           </div>
 
           <div class="flex items-center justify-between pt-2 border-t border-border gap-2">
-            <button @click="selectedItem = null" class="px-4 py-2 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border">Tutup</button>
+            <button @click="selectedItem = null" class="px-4 py-2 bg-error text-white rounded-lg text-xs font-medium hover:bg-border">Tutup</button>
             <div class="flex gap-2">
               <a v-if="isEmail(selectedItem.contact)" :href="`mailto:${selectedItem.contact}`" class="px-4 py-2 bg-primary text-white rounded-lg text-xs font-medium hover:bg-primary/90 flex items-center gap-1.5">
                 Balas Email
