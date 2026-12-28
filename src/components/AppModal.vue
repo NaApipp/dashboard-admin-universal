@@ -11,8 +11,8 @@
           Batal
         </button>
         <button @click="handleConfirm" ref="confirmBtn" :class="[
-          'px-4 py-2 rounded-xl text-xs font-label text-white transition-colors shadow-sm',
-          type === 'error' ? 'bg-red-600 hover:bg-red-700' : 'bg-primary hover:bg-primary/90'
+          'px-4 py-2 rounded-xl text-xs font-label text-on-primary transition-colors shadow-sm',
+          type === 'error' ? 'bg-error hover:bg-error/90' : 'bg-primary hover:bg-primary/90'
         ]">
           {{ isConfirm ? 'Ya, Lanjutkan' : 'OK' }}
         </button>
