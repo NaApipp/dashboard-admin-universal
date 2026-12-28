@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-screen bg-background text-text-primary font-body antialiased flex flex-col justify-center p-4 lg:p-6">
-    <div v-if="showToast" class="fixed top-6 right-6 z-50 flex items-center gap-3 bg-secondary text-on-secondary px-4 py-3 rounded-lg shadow-lg border border-border/20 max-w-md">
+  <div class="min-h-screen bg-background text-text-primary font-body antialiased flex flex-col justify-center p-3 sm:p-4 lg:p-6">
+    <div v-if="showToast" class="fixed top-4 right-4 left-4 sm:left-auto sm:top-6 sm:right-6 z-50 flex items-center gap-3 bg-secondary text-on-secondary px-4 py-3 rounded-lg shadow-lg border border-border/20 sm:max-w-md">
       <div class="w-8 h-8 rounded-full bg-success-soft text-on-success-soft flex items-center justify-center shrink-0">
         <CheckCircle2 :size="16" />
       </div>
@@ -35,8 +35,8 @@
         </router-link>
       </header>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
-        <aside class="lg:col-span-5 bg-secondary text-on-secondary p-6 lg:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-border/15">
+      <div class="grid grid-cols-1 lg:grid-cols-12 lg:min-h-[600px]">
+        <aside class="lg:col-span-5 bg-secondary text-on-secondary p-5 sm:p-6 lg:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-border/15">
           <div class="flex flex-col gap-6">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-xl bg-accent text-on-accent flex items-center justify-center shadow-sm shrink-0">
@@ -49,7 +49,7 @@
             </div>
 
             <div class="flex flex-col gap-2 pt-2">
-              <h1 class="font-headline text-2xl lg:text-3xl text-on-secondary leading-snug">
+              <h1 class="font-headline text-xl sm:text-2xl lg:text-3xl text-on-secondary leading-snug">
                 Kelola permintaan konsultasi, sekolah terdaftar, dan konten landing page dari satu tempat.
               </h1>
             </div>
@@ -89,7 +89,7 @@
           </div>
         </aside>
 
-        <section class="lg:col-span-7 bg-surface p-6 lg:p-8 flex flex-col justify-center">
+        <section class="lg:col-span-7 bg-surface p-5 sm:p-6 lg:p-8 flex flex-col justify-center">
           <div class="max-w-md w-full mx-auto flex flex-col gap-6">
             <div class="flex flex-col gap-1">
               <h2 class="font-headline text-xl lg:text-2xl text-text-primary">Masuk sebagai Admin Sistem</h2>
@@ -147,7 +147,7 @@
                 <span v-if="passwordError" class="font-body text-label-sm text-error">{{ passwordError }}</span>
               </div>
 
-              <div v-if="loginError" class="p-3 rounded-lg bg-error/10 text-error text-body-sm flex flex-col gap-1.5">
+              <div v-if="loginError" class="p-3 rounded-lg bg-error-soft border border-error/20 text-on-error-soft text-body-sm flex flex-col gap-1.5">
                 <span>{{ loginError }}</span>
                 <button
                   type="button"
