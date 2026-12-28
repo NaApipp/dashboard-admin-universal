@@ -1,39 +1,39 @@
 <template>
   <AdminLayout pageTitle="Tambah Mitra Sekolah, Custom Fitur & Invois">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-8 sm:pb-12">
       <!-- Left Column: Form Inputs -->
       <div class="lg:col-span-7 space-y-6">
         <!-- Error Banner -->
-        <div v-if="errorMessage" class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm flex items-center justify-between">
+        <div v-if="errorMessage" class="p-4 rounded-xl bg-error-soft border border-error/20 text-on-error-soft text-sm flex items-center justify-between gap-3">
           <span>{{ errorMessage }}</span>
-          <button @click="errorMessage = ''" class="font-bold">&times;</button>
+          <button @click="errorMessage = ''" class="font-bold shrink-0">&times;</button>
         </div>
 
         <!-- Card 1: Data Mitra Sekolah Baru -->
-        <div class="bg-surface rounded-xl border border-border p-6 shadow-sm space-y-4">
-          <div class="flex items-center justify-between pb-2 border-b border-border">
+        <div class="bg-surface rounded-xl border border-border p-4 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-border">
             <div>
               <h3 class="font-headline text-title-md text-text-primary">1. Data Mitra Sekolah Baru</h3>
               <p class="text-body-sm text-text-secondary">Informasi institusi dan kontak penanggung jawab (Admin Sekolah / Kepala Sekolah).</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-primary-soft text-on-primary-soft">Wajib Diisi</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-primary-soft text-on-primary-soft w-fit shrink-0">Wajib Diisi</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block font-label text-label-md text-text-primary mb-1">Nama Sekolah / Institusi</label>
-              <input v-model="form.name" type="text" placeholder="SMA Bina Bangsa" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm" />
+              <input v-model="form.name" type="text" placeholder="SMA Bina Bangsa" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
             </div>
             <div>
               <label class="block font-label text-label-md text-text-primary mb-1">NPSN</label>
-              <input v-model="form.npsn" type="text" placeholder="20108876" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm font-mono" />
+              <input v-model="form.npsn" type="text" placeholder="20108876" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block font-label text-label-md text-text-primary mb-1">Jenjang Pendidikan</label>
-              <select v-model="form.level" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm">
+              <select v-model="form.level" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
                 <option value="SMA">SMA</option>
                 <option value="SMK">SMK</option>
                 <option value="MA">MA</option>
@@ -45,7 +45,7 @@
             </div>
             <div>
               <label class="block font-label text-label-md text-text-primary mb-1">Siklus Tagihan</label>
-              <select v-model="form.billingCycle" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm">
+              <select v-model="form.billingCycle" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
                 <option value="yearly">Tahunan</option>
                 <option value="monthly">Bulanan</option>
               </select>
@@ -55,34 +55,34 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block font-label text-label-md text-text-primary mb-1">Nama PIC / Admin TU</label>
-              <input v-model="form.picName" type="text" placeholder="Dra. Ratna Sari" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm" />
+              <input v-model="form.picName" type="text" placeholder="Dra. Ratna Sari" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
             </div>
             <div>
               <label class="block font-label text-label-md text-text-primary mb-1">Email PIC</label>
-              <input v-model="form.picEmail" type="email" placeholder="tu@smabinabangsa.sch.id" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm" />
+              <input v-model="form.picEmail" type="email" placeholder="tu@smabinabangsa.sch.id" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block font-label text-label-md text-text-primary mb-1">WhatsApp PIC</label>
-              <input v-model="form.picPhone" type="text" placeholder="08123456789" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm" />
+              <input v-model="form.picPhone" type="text" placeholder="08123456789" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
             </div>
             <div>
               <label class="block font-label text-label-md text-text-primary mb-1">Alamat</label>
-              <input v-model="form.address" type="text" placeholder="Jl. Pendidikan No. 1" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm" />
+              <input v-model="form.address" type="text" placeholder="Jl. Pendidikan No. 1" class="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
             </div>
           </div>
         </div>
 
         <!-- Card 2: Custom Fitur untuk Mitra Sekolah -->
-        <div class="bg-surface rounded-xl border border-border p-6 shadow-sm space-y-4">
-          <div class="flex items-center justify-between pb-2 border-b border-border">
+        <div class="bg-surface rounded-xl border border-border p-4 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-border">
             <div>
               <h3 class="font-headline text-title-md text-text-primary">2. Custom Fitur untuk Mitra Sekolah</h3>
               <p class="text-body-sm text-text-secondary">Pilih modul yang akan diaktifkan khusus pada workspace sekolah ini.</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-accent-soft text-on-accent-soft">{{ activeModulesCount }} Modul Aktif</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-accent-soft text-on-accent-soft w-fit shrink-0">{{ activeModulesCount }} Modul Aktif</span>
           </div>
 
           <div v-if="loadingModules" class="text-xs text-text-secondary py-4 text-center">Memuat daftar modul...</div>
@@ -103,7 +103,7 @@
 
       <!-- Right Column: Live Invoice Preview -->
       <div class="lg:col-span-5 space-y-6">
-        <div class="bg-surface rounded-xl border border-border p-6 shadow-sm space-y-6 sticky top-20">
+        <div class="bg-surface rounded-xl border border-border p-4 sm:p-6 shadow-sm space-y-6 lg:sticky lg:top-20">
           <div class="flex items-center justify-between border-b border-border pb-3">
             <div>
               <p class="text-xs uppercase font-semibold text-text-muted tracking-wider">Pratinjau Invois</p>
