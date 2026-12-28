@@ -1,18 +1,18 @@
 <template>
   <AdminLayout pageTitle="Invois & Tagihan">
     <div class="space-y-6">
-      <div class="bg-surface rounded-xl border border-border p-6 shadow-sm flex items-center justify-between">
+      <div class="bg-surface rounded-xl border border-border p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 class="font-headline text-title-lg text-text-primary">Manajemen Invois & Tagihan Mitra</h3>
+          <h3 class="font-headline text-title-lg text-text-primary">Manajemen Invois &amp; Tagihan Mitra</h3>
           <p class="text-body-sm text-text-secondary">Pantau status pembayaran bulanan dan tahunan seluruh sekolah mitra.</p>
         </div>
-        <button @click="openModal" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+        <button @click="openModal" class="px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors shrink-0">
           Buat Invois Baru
         </button>
       </div>
 
       <!-- Stats Summary -->
-      <div v-if="stats" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div v-if="stats" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
           <p class="text-xs text-text-secondary">Total Invois</p>
           <p class="text-xl font-bold font-mono text-text-primary">{{ stats.totalInvoices ?? stats.total ?? stats.count ?? 0 }}</p>
@@ -28,63 +28,106 @@
       </div>
 
       <!-- Error Banner -->
-      <div v-if="errorMessage" class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm flex items-center justify-between">
+      <div v-if="errorMessage" class="p-4 rounded-xl bg-error-soft border border-error/20 text-on-error-soft text-sm flex items-center justify-between gap-3">
         <span>{{ errorMessage }}</span>
-        <button @click="errorMessage = ''" class="font-bold">&times;</button>
+        <button @click="errorMessage = ''" class="font-bold shrink-0">&times;</button>
       </div>
 
       <div class="bg-surface rounded-xl border border-border overflow-hidden shadow-sm">
         <div v-if="loading" class="p-8 text-center text-text-secondary text-sm">Memuat data invois...</div>
         <div v-else-if="invoisList.length === 0" class="p-8 text-center text-text-secondary text-sm">Tidak ada data invois.</div>
-        <table v-else class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-surface-subtle border-b border-border text-xs font-semibold text-text-secondary uppercase">
-              <th class="p-4">No. Invois</th>
-              <th class="p-4">Mitra Sekolah</th>
-              <th class="p-4">Nominal Tagihan</th>
-              <th class="p-4">Jatuh Tempo</th>
-              <th class="p-4">Status Pembayaran</th>
-              <th class="p-4 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-border text-sm">
-            <tr v-for="inv in invoisList" :key="inv.id || inv._id" class="hover:bg-background/50 transition-colors">
-              <td class="p-4 font-mono font-bold text-primary">{{ inv.invoiceNumber || inv.number || inv.nomor || inv.id || '-' }}</td>
-              <td class="p-4 font-medium text-text-primary">{{ inv.schoolName || inv.sekolah || inv.school?.name || '-' }}</td>
-              <td class="p-4 font-mono text-text-primary">Rp {{ formatNumber(inv.total || inv.amount || inv.nominal || 0) }}</td>
-              <td class="p-4 text-text-secondary font-mono text-xs">{{ formatDate(inv.dueDate || inv.jatuhTempo) }}</td>
-              <td class="p-4">
+        <template v-else>
+          <!-- Mobile Card List -->
+          <div class="md:hidden divide-y divide-border">
+            <div v-for="inv in invoisList" :key="inv.id || inv._id" class="p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-mono font-bold text-primary text-sm truncate">{{ inv.invoiceNumber || inv.number || inv.nomor || inv.id || '-' }}</p>
+                  <p class="font-medium text-text-primary text-sm truncate">{{ inv.schoolName || inv.sekolah || inv.school?.name || '-' }}</p>
+                </div>
                 <span
                   :class="isPaidInvoice(inv) ? 'bg-success-soft text-on-success-soft' : 'bg-warning-soft text-on-warning-soft'"
-                  class="px-2.5 py-1 rounded-full text-xs font-medium"
+                  class="px-2.5 py-1 rounded-full text-xs font-medium shrink-0"
                 >
                   {{ formatStatusLabel(inv) }}
                 </span>
-              </td>
-              <td class="p-4 text-right space-x-2">
+              </div>
+              <div class="flex items-center justify-between text-xs bg-surface-subtle p-2.5 rounded-lg border border-border">
+                <span class="font-mono font-semibold text-text-primary">Rp {{ formatNumber(inv.total || inv.amount || inv.nominal || 0) }}</span>
+                <span class="text-text-secondary font-mono">Jatuh tempo: {{ formatDate(inv.dueDate || inv.jatuhTempo) }}</span>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
                 <button
                   v-if="!isPaidInvoice(inv)"
                   @click="markAsPaid(inv)"
                   :disabled="payingId === (inv.id || inv._id)"
-                  class="px-3 py-1.5 bg-success-soft text-success rounded-lg text-xs font-medium hover:bg-success hover:text-white transition-colors disabled:opacity-50"
+                  class="flex-1 px-3 py-2 bg-success-soft text-on-success-soft rounded-lg text-xs font-medium hover:bg-success hover:text-on-success transition-colors disabled:opacity-50"
                 >
                   {{ payingId === (inv.id || inv._id) ? 'Memproses...' : 'Tandai Lunas' }}
                 </button>
                 <button
                   @click="printInvois(inv)"
-                  class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors"
+                  class="flex-1 px-3 py-2 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors"
                 >
                   Unduh PDF
                 </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-border text-xs font-semibold text-text-secondary uppercase">
+                  <th class="p-4">No. Invois</th>
+                  <th class="p-4">Mitra Sekolah</th>
+                  <th class="p-4">Nominal Tagihan</th>
+                  <th class="p-4">Jatuh Tempo</th>
+                  <th class="p-4">Status Pembayaran</th>
+                  <th class="p-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border text-sm">
+                <tr v-for="inv in invoisList" :key="inv.id || inv._id" class="hover:bg-background/50 transition-colors">
+                  <td class="p-4 font-mono font-bold text-primary whitespace-nowrap">{{ inv.invoiceNumber || inv.number || inv.nomor || inv.id || '-' }}</td>
+                  <td class="p-4 font-medium text-text-primary">{{ inv.schoolName || inv.sekolah || inv.school?.name || '-' }}</td>
+                  <td class="p-4 font-mono text-text-primary whitespace-nowrap">Rp {{ formatNumber(inv.total || inv.amount || inv.nominal || 0) }}</td>
+                  <td class="p-4 text-text-secondary font-mono text-xs whitespace-nowrap">{{ formatDate(inv.dueDate || inv.jatuhTempo) }}</td>
+                  <td class="p-4 whitespace-nowrap">
+                    <span
+                      :class="isPaidInvoice(inv) ? 'bg-success-soft text-on-success-soft' : 'bg-warning-soft text-on-warning-soft'"
+                      class="px-2.5 py-1 rounded-full text-xs font-medium"
+                    >
+                      {{ formatStatusLabel(inv) }}
+                    </span>
+                  </td>
+                  <td class="p-4 text-right space-x-2 whitespace-nowrap">
+                    <button
+                      v-if="!isPaidInvoice(inv)"
+                      @click="markAsPaid(inv)"
+                      :disabled="payingId === (inv.id || inv._id)"
+                      class="px-3 py-1.5 bg-success-soft text-on-success-soft rounded-lg text-xs font-medium hover:bg-success hover:text-on-success transition-colors disabled:opacity-50"
+                    >
+                      {{ payingId === (inv.id || inv._id) ? 'Memproses...' : 'Tandai Lunas' }}
+                    </button>
+                    <button
+                      @click="printInvois(inv)"
+                      class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors"
+                    >
+                      Unduh PDF
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
       </div>
 
       <!-- Modal Buat Invois Baru -->
-      <div v-if="showModal" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-        <div class="bg-surface rounded-xl border border-border p-6 max-w-lg w-full space-y-4 shadow-xl">
+      <div v-if="showModal" class="fixed inset-0 z-50 bg-secondary/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" @click.self="showModal = false">
+        <div class="bg-surface rounded-xl border border-border p-5 sm:p-6 max-w-lg w-full space-y-4 shadow-xl my-auto max-h-[90vh] overflow-y-auto">
           <div class="flex items-center justify-between pb-2 border-b border-border">
             <h3 class="font-headline text-title-md text-text-primary">Buat Invois Baru</h3>
             <button @click="showModal = false" class="text-text-secondary hover:text-text-primary text-lg font-bold">&times;</button>
