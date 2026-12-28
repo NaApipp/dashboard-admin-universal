@@ -1,14 +1,38 @@
 <template>
-  <div class="min-h-screen flex bg-background font-body text-text-primary antialiased">
-    <!-- Sidebar Navigasi Admin Sistem (Fixed) -->
-    <aside id="admin-sidebar" class="w-64 fixed inset-y-0 left-0 z-40 bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 shrink-0">
+  <div class="min-h-screen flex bg-background font-body text-text-primary antialiased overflow-x-hidden">
+    <!-- Mobile Backdrop -->
+    <div
+      v-if="isSidebarOpen"
+      @click="isSidebarOpen = false"
+      class="fixed inset-0 z-30 bg-secondary/60 backdrop-blur-sm lg:hidden transition-opacity"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Sidebar Navigasi Admin Sistem (Drawer on mobile, Fixed on lg+) -->
+    <aside
+      id="admin-sidebar"
+      :class="[
+        'w-64 fixed inset-y-0 left-0 z-40 bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 shrink-0 transform transition-transform duration-200 ease-out lg:translate-x-0',
+        isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      ]"
+    >
       <div class="flex flex-col h-full overflow-y-auto">
         <!-- macOS Window Controls & Brand -->
         <div class="px-4 pt-4 pb-3 border-b border-surface/10 flex flex-col gap-3 shrink-0">
-          <div class="flex items-center gap-1.5" aria-hidden="true">
-            <span class="w-2.5 h-2.5 rounded-full bg-macos-close"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-macos-minimize"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-macos-maximize"></span>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5" aria-hidden="true">
+              <span class="w-2.5 h-2.5 rounded-full bg-macos-close"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-macos-minimize"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-macos-maximize"></span>
+            </div>
+            <button
+              type="button"
+              @click="isSidebarOpen = false"
+              aria-label="Tutup menu navigasi"
+              class="lg:hidden p-1 rounded-md text-border-strong hover:text-on-secondary hover:bg-surface/10 transition-colors"
+            >
+              <X :size="16" />
+            </button>
           </div>
 
           <div class="flex items-center gap-3">
@@ -103,24 +127,35 @@
       </div>
     </aside>
 
-    <!-- Main Workspace (ml-64 to compensate for fixed sidebar) -->
-    <div class="flex-1 ml-64 min-w-0 flex flex-col">
+    <!-- Main Workspace (lg:ml-64 to compensate for fixed sidebar on desktop) -->
+    <div class="flex-1 lg:ml-64 min-w-0 flex flex-col">
       <!-- Sticky Topbar -->
-      <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-border px-6 py-3.5 flex items-center justify-between gap-4">
-        <div class="flex flex-col">
-          <h1 class="font-headline text-base lg:text-lg font-bold text-text-primary">{{ pageTitle }}</h1>
-          <p class="font-body text-xs text-text-secondary">Pusat Kendali &amp; Administrasi Sistem SIMS</p>
+      <header class="sticky top-0 z-20 bg-surface/95 backdrop-blur-md border-b border-border px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            @click="isSidebarOpen = true"
+            aria-label="Buka menu navigasi"
+            class="lg:hidden p-2 rounded-lg border border-border bg-surface-subtle text-text-primary hover:bg-border/60 transition-colors shrink-0"
+          >
+            <Menu :size="18" />
+          </button>
+          <div class="flex flex-col min-w-0">
+            <h1 class="font-headline text-sm sm:text-base lg:text-lg font-bold text-text-primary truncate">{{ pageTitle }}</h1>
+            <p class="font-body text-[11px] sm:text-xs text-text-secondary truncate">Pusat Kendali &amp; Administrasi Sistem SIMS</p>
+          </div>
         </div>
-        <div class="flex items-center gap-3">
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-success-soft text-on-success-soft text-xs font-medium">
-            <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
-            <span>API Server Normal</span>
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-success-soft text-on-success-soft text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-success animate-pulse shrink-0"></span>
+            <span class="hidden sm:inline">API Server Normal</span>
+            <span class="sm:hidden">Normal</span>
           </div>
         </div>
       </header>
 
       <!-- Content Area with comfortable padding and font readability -->
-      <main class="flex-1 p-6 lg:p-8 overflow-y-auto bg-background text-sm leading-relaxed">
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto bg-background text-sm leading-relaxed">
         <slot />
       </main>
     </div>
@@ -134,7 +169,7 @@ import { useAuthStore } from '../stores/authStore'
 import api from '../services/api'
 import {
   Terminal, LayoutDashboard, Inbox, Building2, PlusCircle,
-  Receipt, ShieldCheck, LogOut
+  Receipt, ShieldCheck, LogOut, Menu, X
 } from '@lucide/vue'
 
 defineProps({
@@ -146,6 +181,7 @@ const router = useRouter()
 const authStore = useAuthStore()
 const sidebarCounts = ref(null)
 const storedProfile = ref(null)
+const isSidebarOpen = ref(false)
 
 const readStoredProfile = () => {
   try {
@@ -212,6 +248,7 @@ const fetchSidebarCounts = async () => {
 
 watch(() => route.fullPath, () => {
   readStoredProfile()
+  isSidebarOpen.value = false
 })
 
 onMounted(() => {
