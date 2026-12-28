@@ -66,6 +66,22 @@
               <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-mono text-xs tabular-nums">{{ sidebarCounts?.invoices || 0 }}</span>
             </router-link>
           </div>
+
+          <!-- Kelompok 2: Sistem (Khusus Super Admin) -->
+          <div v-if="authStore.isSuperAdmin" class="flex flex-col gap-1 pt-2 border-t border-surface/10">
+            <span class="px-2 font-label text-xs text-text-muted uppercase tracking-wider mb-1">Sistem</span>
+
+            <router-link
+              to="/manajemen-admin"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors text-left text-sm font-medium"
+              :class="currentRoute === '/manajemen-admin' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+            >
+              <span class="flex items-center gap-3">
+                <ShieldCheck :size="16" class="shrink-0" />
+                <span>Manajemen Admin</span>
+              </span>
+            </router-link>
+          </div>
         </nav>
       </div>
 
@@ -118,7 +134,7 @@ import { useAuthStore } from '../stores/authStore'
 import api from '../services/api'
 import {
   Terminal, LayoutDashboard, Inbox, Building2, PlusCircle,
-  Receipt, LogOut
+  Receipt, ShieldCheck, LogOut
 } from '@lucide/vue'
 
 defineProps({

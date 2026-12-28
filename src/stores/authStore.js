@@ -2,6 +2,13 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import api from '../services/api'
 
+function normalizeRole(role) {
+  return String(role || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '_')
+}
+
 export const useAuthStore = defineStore('auth', () => {
   const token = ref(sessionStorage.getItem('sims_admin_token') || null)
   const profile = ref(JSON.parse(sessionStorage.getItem('sims_admin_profile') || 'null'))
@@ -19,7 +26,15 @@ export const useAuthStore = defineStore('auth', () => {
   )
   const adminUsername = computed(() => profile.value?.username || '')
   const adminEmail = computed(() => profile.value?.email || 'admin@sims.id')
-  const adminRole = computed(() => profile.value?.role || 'Super Admin')
+  const adminRole = computed(() => profile.value?.role || 'super_admin')
+  const normalizedRole = computed(() => normalizeRole(adminRole.value))
+  const isSuperAdmin = computed(() => normalizedRole.value === 'super_admin')
+
+  function hasRole(allowedRoles = []) {
+    if (!allowedRoles.length) return true
+    const normalizedAllowed = allowedRoles.map(normalizeRole)
+    return normalizedAllowed.includes(normalizedRole.value)
+  }
 
   async function login(credentials) {
     isLoading.value = true
@@ -27,7 +42,6 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await api.login(credentials)
 
-      // Strict API Response Validation
       const authToken = response.data?.token || response.data?.access_token || response.data?.data?.token
       const adminData = response.data?.user || response.data?.admin || response.data?.profile || response.data?.data
 
@@ -39,7 +53,7 @@ export const useAuthStore = defineStore('auth', () => {
       profile.value = adminData || {
         name: credentials.username || 'Administrator SIMS',
         email: 'admin@sims.id',
-        role: 'Super Admin'
+        role: 'super_admin'
       }
 
       sessionStorage.setItem('sims_admin_token', authToken)
@@ -66,7 +80,6 @@ export const useAuthStore = defineStore('auth', () => {
         sessionStorage.setItem('sims_admin_profile', JSON.stringify(userProfile))
       }
     } catch (error) {
-      // If token expired or invalid, trigger logout
       if (error.response && error.response.status === 401) {
         logout()
       }
@@ -77,7 +90,6 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await api.logout()
     } catch (e) {
-      // ignore network errors on logout
     }
     token.value = null
     profile.value = null
@@ -96,6 +108,9 @@ export const useAuthStore = defineStore('auth', () => {
     adminUsername,
     adminEmail,
     adminRole,
+    normalizedRole,
+    isSuperAdmin,
+    hasRole,
     login,
     fetchProfile,
     logout
