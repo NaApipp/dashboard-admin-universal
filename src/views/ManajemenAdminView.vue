@@ -1,16 +1,16 @@
 <template>
   <AdminLayout page-title="Manajemen Admin">
     <div class="space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="bg-surface rounded-xl border border-border p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 class="text-lg font-bold text-text-primary">Daftar Akun Admin</h2>
-          <p class="text-xs text-text-secondary">
+          <h2 class="font-headline text-title-lg text-text-primary">Daftar Akun Admin</h2>
+          <p class="text-body-sm text-text-secondary">
             Kelola akun pengelola sistem SIMS berdasarkan peran akses.
           </p>
         </div>
         <button
           @click="openCreateModal"
-          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-primary text-on-primary text-sm font-semibold hover:opacity-90 transition-opacity"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary/90 transition-colors shrink-0"
         >
           <UserPlus :size="16" />
           <span>Tambah Admin</span>
@@ -20,26 +20,26 @@
       <div
         v-if="feedback.message && !showModal"
         :class="[
-          'px-4 py-3 rounded-md text-xs font-medium flex items-center justify-between',
+          'px-4 py-3 rounded-xl text-xs font-medium flex items-center justify-between gap-3 border',
           feedback.type === 'error'
-            ? 'bg-red-50 text-red-700 border border-red-200'
-            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+            ? 'bg-error-soft text-on-error-soft border-error/20'
+            : 'bg-success-soft text-on-success-soft border-success/20'
         ]"
       >
         <span>{{ feedback.message }}</span>
-        <button @click="feedback.message = ''" class="text-xs underline">Tutup</button>
+        <button @click="feedback.message = ''" class="text-xs underline shrink-0">Tutup</button>
       </div>
 
-      <div class="bg-surface border border-border rounded-lg p-4 flex flex-col sm:flex-row gap-3">
+      <div class="bg-surface border border-border rounded-xl p-4 shadow-sm flex flex-col sm:flex-row gap-3">
         <input
           v-model="searchQuery"
           type="text"
           placeholder="Cari nama, username, atau email..."
-          class="flex-1 px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          class="flex-1 px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
         />
         <select
           v-model="filterRole"
-          class="px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          class="px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
         >
           <option value="">Semua Role</option>
           <option v-for="r in ROLE_OPTIONS" :key="r.value" :value="r.value">
@@ -48,93 +48,145 @@
         </select>
       </div>
 
-      <div class="bg-surface border border-border rounded-lg overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-border bg-background/60 text-xs text-text-secondary uppercase tracking-wider">
-                <th class="px-4 py-3 font-semibold">Nama</th>
-                <th class="px-4 py-3 font-semibold">Username</th>
-                <th class="px-4 py-3 font-semibold">Email</th>
-                <th class="px-4 py-3 font-semibold">No. Telepon</th>
-                <th class="px-4 py-3 font-semibold">Role</th>
-                <th class="px-4 py-3 font-semibold text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-border text-sm">
-              <tr v-if="isLoading">
-                <td colspan="6" class="px-4 py-8 text-center text-text-secondary">
-                  Memuat data admin...
-                </td>
-              </tr>
-              <tr v-else-if="filteredAdmins.length === 0">
-                <td colspan="6" class="px-4 py-8 text-center text-text-secondary">
-                  Belum ada data admin yang sesuai.
-                </td>
-              </tr>
-              <tr
-                v-for="admin in filteredAdmins"
-                :key="getAdminId(admin) || admin.username || admin.email"
-                class="hover:bg-background/40 transition-colors"
-              >
-                <td class="px-4 py-3 font-medium text-text-primary">
-                  {{ getAdminName(admin) }}
-                  <span
-                    v-if="isSelf(admin)"
-                    class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-primary/10 text-primary font-semibold"
-                  >
-                    Anda
-                  </span>
-                </td>
-                <td class="px-4 py-3 font-mono text-xs text-text-secondary">
-                  @{{ admin.username || '-' }}
-                </td>
-                <td class="px-4 py-3 text-text-secondary">
-                  {{ admin.email || '-' }}
-                </td>
-                <td class="px-4 py-3 font-mono text-xs text-text-secondary">
-                  {{ getAdminPhone(admin) }}
-                </td>
-                <td class="px-4 py-3">
-                  <span
-                    :class="[
-                      'px-2.5 py-1 rounded-full text-xs font-semibold',
-                      roleBadgeClass(admin.role)
-                    ]"
-                  >
-                    {{ admin.role || '-' }}
-                  </span>
-                </td>
-                <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                  <button
-                    @click="openEditModal(admin)"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border text-xs font-medium hover:bg-background"
-                  >
-                    <Pencil :size="13" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    :disabled="isSelf(admin)"
-                    @click="handleDelete(admin)"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-red-200 text-red-600 text-xs font-medium hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    <Trash2 :size="13" />
-                    <span>Hapus</span>
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
+        <div v-if="isLoading" class="px-4 py-8 text-center text-text-secondary text-sm">
+          Memuat data admin...
         </div>
+        <div v-else-if="filteredAdmins.length === 0" class="px-4 py-8 text-center text-text-secondary text-sm">
+          Belum ada data admin yang sesuai.
+        </div>
+        <template v-else>
+          <!-- Mobile Card List -->
+          <div class="md:hidden divide-y divide-border">
+            <div
+              v-for="admin in filteredAdmins"
+              :key="getAdminId(admin) || admin.username || admin.email"
+              class="p-4 space-y-3"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-bold text-text-primary truncate">
+                    {{ getAdminName(admin) }}
+                    <span
+                      v-if="isSelf(admin)"
+                      class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-primary-soft text-on-primary-soft font-semibold"
+                    >
+                      Anda
+                    </span>
+                  </p>
+                  <p class="font-mono text-xs text-text-secondary truncate">@{{ admin.username || '-' }}</p>
+                </div>
+                <span
+                  :class="[
+                    'px-2.5 py-1 rounded-full text-xs font-semibold shrink-0',
+                    roleBadgeClass(admin.role)
+                  ]"
+                >
+                  {{ admin.role || '-' }}
+                </span>
+              </div>
+              <div class="text-xs space-y-1 bg-surface-subtle p-2.5 rounded-lg border border-border">
+                <p class="text-text-secondary break-all">{{ admin.email || '-' }}</p>
+                <p class="font-mono text-text-secondary">{{ getAdminPhone(admin) }}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  @click="openEditModal(admin)"
+                  class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-border bg-surface-subtle text-text-primary text-xs font-medium hover:bg-border transition-colors"
+                >
+                  <Pencil :size="13" />
+                  <span>Edit</span>
+                </button>
+                <button
+                  :disabled="isSelf(admin)"
+                  @click="handleDelete(admin)"
+                  class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-error/30 bg-error-soft text-on-error-soft text-xs font-medium hover:bg-error hover:text-on-error transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <Trash2 :size="13" />
+                  <span>Hapus</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border bg-surface-subtle text-xs text-text-secondary uppercase tracking-wider">
+                  <th class="px-4 py-3 font-semibold">Nama</th>
+                  <th class="px-4 py-3 font-semibold">Username</th>
+                  <th class="px-4 py-3 font-semibold">Email</th>
+                  <th class="px-4 py-3 font-semibold">No. Telepon</th>
+                  <th class="px-4 py-3 font-semibold">Role</th>
+                  <th class="px-4 py-3 font-semibold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border text-sm">
+                <tr
+                  v-for="admin in filteredAdmins"
+                  :key="getAdminId(admin) || admin.username || admin.email"
+                  class="hover:bg-background/50 transition-colors"
+                >
+                  <td class="px-4 py-3 font-medium text-text-primary">
+                    {{ getAdminName(admin) }}
+                    <span
+                      v-if="isSelf(admin)"
+                      class="ml-1.5 px-1.5 py-0.5 text-[10px] rounded bg-primary-soft text-on-primary-soft font-semibold"
+                    >
+                      Anda
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 font-mono text-xs text-text-secondary">
+                    @{{ admin.username || '-' }}
+                  </td>
+                  <td class="px-4 py-3 text-text-secondary">
+                    {{ admin.email || '-' }}
+                  </td>
+                  <td class="px-4 py-3 font-mono text-xs text-text-secondary">
+                    {{ getAdminPhone(admin) }}
+                  </td>
+                  <td class="px-4 py-3">
+                    <span
+                      :class="[
+                        'px-2.5 py-1 rounded-full text-xs font-semibold',
+                        roleBadgeClass(admin.role)
+                      ]"
+                    >
+                      {{ admin.role || '-' }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                    <button
+                      @click="openEditModal(admin)"
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border text-xs font-medium hover:bg-surface-subtle transition-colors"
+                    >
+                      <Pencil :size="13" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      :disabled="isSelf(admin)"
+                      @click="handleDelete(admin)"
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-error/30 text-error text-xs font-medium hover:bg-error-soft transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <Trash2 :size="13" />
+                      <span>Hapus</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
       </div>
     </div>
 
     <div
       v-if="showModal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-secondary/60 backdrop-blur-sm p-4 overflow-y-auto"
       @click.self="closeModal"
     >
-      <div class="bg-surface border border-border rounded-xl w-full max-w-md shadow-xl my-auto">
+      <div class="bg-surface border border-border rounded-xl w-full max-w-md shadow-xl my-auto max-h-[90vh] overflow-y-auto">
         <div class="px-5 py-4 border-b border-border flex items-center justify-between">
           <h3 class="font-bold text-text-primary">
             {{ isEditing ? 'Edit Akun Admin' : 'Tambah Admin Baru' }}
@@ -148,7 +200,7 @@
           <!-- Error API di dalam modal -->
           <div
             v-if="modalError"
-            class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs space-y-1"
+            class="p-3 rounded-lg bg-error-soft border border-error/20 text-on-error-soft text-xs space-y-1"
           >
             <p class="font-semibold">{{ modalError }}</p>
             <ul v-if="fieldErrorsList.length" class="list-disc list-inside space-y-0.5">
@@ -346,14 +398,14 @@ function isSelf(admin) {
 function roleBadgeClass(role) {
   switch (String(role || '').toLowerCase()) {
     case 'super_admin':
-      return 'bg-purple-100 text-purple-700'
+      return 'bg-secondary text-on-secondary'
     case 'super_service':
-      return 'bg-blue-100 text-blue-700'
+      return 'bg-primary-soft text-on-primary-soft'
     case 'admin':
-      return 'bg-emerald-100 text-emerald-700'
+      return 'bg-accent-soft text-on-accent-soft'
     case 'staff':
     default:
-      return 'bg-slate-100 text-slate-700'
+      return 'bg-surface-subtle text-on-surface-subtle'
   }
 }
 
