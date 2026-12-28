@@ -7,7 +7,7 @@
       </div>
 
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-border">
-        <button v-if="isConfirm" @click="handleCancel" ref="cancelBtn" class="px-4 py-2 bg-surface-subtle text-text-primary rounded-xl text-xs font-label hover:bg-border transition-colors">
+        <button v-if="isConfirm" @click="handleCancel" ref="cancelBtn" class="px-4 py-2 bg-error text-text-primary rounded-xl text-xs font-label hover:bg-border transition-colors">
           Batal
         </button>
         <button @click="handleConfirm" ref="confirmBtn" :class="[
