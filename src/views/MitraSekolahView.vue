@@ -1,18 +1,18 @@
 <template>
   <AdminLayout pageTitle="Mitra Sekolah">
     <div class="space-y-6">
-      <div class="bg-surface rounded-xl border border-border p-6 shadow-sm flex items-center justify-between">
+      <div class="bg-surface rounded-xl border border-border p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="font-headline text-title-lg text-text-primary">Daftar Mitra Sekolah Terdaftar</h3>
           <p class="text-body-sm text-text-secondary">Kelola data sekolah dan status langganan modul SIMS.</p>
         </div>
-        <router-link to="/tambah-mitra-fitur" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors flex items-center gap-2">
+        <router-link to="/tambah-mitra-fitur" class="px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 shrink-0">
           <span>Tambah Mitra Baru</span>
         </router-link>
       </div>
 
       <!-- Stats Summary -->
-      <div v-if="stats" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div v-if="stats" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
           <p class="text-xs text-text-secondary">Total Sekolah</p>
           <p class="text-xl font-bold font-mono text-text-primary">{{ stats.totalSchools || stats.total || 0 }}</p>
@@ -28,60 +28,95 @@
       </div>
 
       <!-- Error Banner -->
-      <div v-if="errorMessage" class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm flex items-center justify-between">
+      <div v-if="errorMessage" class="p-4 rounded-xl bg-error-soft border border-error/20 text-on-error-soft text-sm flex items-center justify-between gap-3">
         <span>{{ errorMessage }}</span>
-        <button @click="errorMessage = ''" class="font-bold">&times;</button>
+        <button @click="errorMessage = ''" class="font-bold shrink-0">&times;</button>
       </div>
 
       <div class="bg-surface rounded-xl border border-border overflow-hidden shadow-sm">
         <div v-if="loading" class="p-8 text-center text-text-secondary text-sm">Memuat data mitra sekolah...</div>
         <div v-else-if="mitraList.length === 0" class="p-8 text-center text-text-secondary text-sm">Tidak ada data mitra sekolah.</div>
-        <table v-else class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-surface-subtle border-b border-border text-xs font-semibold text-text-secondary uppercase">
-              <th class="p-4">Nama Sekolah</th>
-              <th class="p-4">NPSN & Jenjang</th>
-              <th class="p-4">Kontak PIC</th>
-              <th class="p-4">Status</th>
-              <th class="p-4 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-border text-sm">
-            <tr v-for="mitra in mitraList" :key="mitra.id || mitra._id" class="hover:bg-background/50 transition-colors">
-              <td class="p-4">
-                <p class="font-bold text-text-primary">{{ mitra.name }}</p>
-                <p class="text-xs text-text-secondary">{{ mitra.address || mitra.kota || '-' }}</p>
-              </td>
-              <td class="p-4">
-                <p class="font-mono text-xs text-text-primary">{{ mitra.npsn }}</p>
-                <span class="px-2 py-0.5 rounded bg-surface-subtle text-xs text-text-secondary">{{ mitra.level || mitra.jenjang || '-' }}</span>
-              </td>
-              <td class="p-4 text-xs leading-relaxed">
+        <template v-else>
+          <!-- Mobile Card List -->
+          <div class="md:hidden divide-y divide-border">
+            <div v-for="mitra in mitraList" :key="mitra.id || mitra._id" class="p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-bold text-text-primary truncate">{{ mitra.name }}</p>
+                  <p class="text-xs text-text-secondary truncate">{{ mitra.address || mitra.kota || '-' }}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-success-soft text-on-success-soft shrink-0">
+                  {{ formatStatus(mitra.status) }}
+                </span>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-mono text-text-primary">{{ mitra.npsn }}</span>
+                <span class="px-2 py-0.5 rounded bg-surface-subtle text-text-secondary">{{ mitra.level || mitra.jenjang || '-' }}</span>
+              </div>
+              <div class="text-xs leading-relaxed bg-surface-subtle p-2.5 rounded-lg border border-border">
                 <template v-for="contact in [getPicContact(mitra)]" :key="contact.email || contact.whatsapp || contact.name">
                   <p v-if="contact.name" class="font-medium text-text-primary">{{ contact.name }}</p>
-                  <p v-if="contact.email" class="text-text-secondary">{{ contact.email }}</p>
+                  <p v-if="contact.email" class="text-text-secondary break-all">{{ contact.email }}</p>
                   <p v-if="contact.whatsapp" class="font-mono text-text-secondary">{{ contact.whatsapp }}</p>
                   <span v-if="!contact.name && !contact.email && !contact.whatsapp" class="text-text-secondary">-</span>
                 </template>
-              </td>
-              <td class="p-4">
-                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-success-soft text-on-success-soft">
-                  {{ formatStatus(mitra.status) }}
-                </span>
-              </td>
-              <td class="p-4 text-right">
-                <button @click="openDetail(mitra)" class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors">
-                  Kelola Detail
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </div>
+              <button @click="openDetail(mitra)" class="w-full px-3 py-2 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors">
+                Kelola Detail
+              </button>
+            </div>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-border text-xs font-semibold text-text-secondary uppercase">
+                  <th class="p-4">Nama Sekolah</th>
+                  <th class="p-4">NPSN &amp; Jenjang</th>
+                  <th class="p-4">Kontak PIC</th>
+                  <th class="p-4">Status</th>
+                  <th class="p-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border text-sm">
+                <tr v-for="mitra in mitraList" :key="mitra.id || mitra._id" class="hover:bg-background/50 transition-colors">
+                  <td class="p-4">
+                    <p class="font-bold text-text-primary">{{ mitra.name }}</p>
+                    <p class="text-xs text-text-secondary">{{ mitra.address || mitra.kota || '-' }}</p>
+                  </td>
+                  <td class="p-4">
+                    <p class="font-mono text-xs text-text-primary">{{ mitra.npsn }}</p>
+                    <span class="px-2 py-0.5 rounded bg-surface-subtle text-xs text-text-secondary">{{ mitra.level || mitra.jenjang || '-' }}</span>
+                  </td>
+                  <td class="p-4 text-xs leading-relaxed">
+                    <template v-for="contact in [getPicContact(mitra)]" :key="contact.email || contact.whatsapp || contact.name">
+                      <p v-if="contact.name" class="font-medium text-text-primary">{{ contact.name }}</p>
+                      <p v-if="contact.email" class="text-text-secondary">{{ contact.email }}</p>
+                      <p v-if="contact.whatsapp" class="font-mono text-text-secondary">{{ contact.whatsapp }}</p>
+                      <span v-if="!contact.name && !contact.email && !contact.whatsapp" class="text-text-secondary">-</span>
+                    </template>
+                  </td>
+                  <td class="p-4">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-success-soft text-on-success-soft">
+                      {{ formatStatus(mitra.status) }}
+                    </span>
+                  </td>
+                  <td class="p-4 text-right whitespace-nowrap">
+                    <button @click="openDetail(mitra)" class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors">
+                      Kelola Detail
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
       </div>
 
       <!-- Detail & Modules Modal -->
-      <div v-if="selectedMitra" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-        <div class="bg-surface rounded-xl border border-border p-6 max-w-lg w-full space-y-4 shadow-xl">
+      <div v-if="selectedMitra" class="fixed inset-0 z-50 bg-secondary/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" @click.self="selectedMitra = null">
+        <div class="bg-surface rounded-xl border border-border p-5 sm:p-6 max-w-lg w-full space-y-4 shadow-xl my-auto max-h-[90vh] overflow-y-auto">
           <div class="flex items-center justify-between pb-2 border-b border-border">
             <h3 class="font-headline text-title-md text-text-primary">Kelola Mitra: {{ selectedMitra.name }}</h3>
             <button @click="selectedMitra = null" class="text-text-secondary hover:text-text-primary text-lg font-bold">&times;</button>
