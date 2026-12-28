@@ -25,7 +25,11 @@
           </div>
         </div>
 
-        <router-link to="/dashboard" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface text-text-primary border border-border hover:bg-surface-subtle font-label text-label-sm transition-colors shrink-0">
+        <router-link
+          v-if="false"
+          to="/dashboard"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface text-text-primary border border-border hover:bg-surface-subtle font-label text-label-sm transition-colors shrink-0"
+        >
           <ArrowLeft :size="14" />
           <span>Ke Dasbor Langsung</span>
         </router-link>
@@ -101,12 +105,12 @@
                 </label>
                 <div class="relative">
                   <Mail :size="16" class="text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input 
-                    id="admin-email" 
-                    v-model="email" 
-                    type="text" 
-                    required 
-                    placeholder="Username atau nama@sims.id" 
+                  <input
+                    id="admin-email"
+                    v-model="email"
+                    type="text"
+                    required
+                    placeholder="Username atau nama@sims.id"
                     class="w-full pl-10 pr-4 py-2.5 rounded-md bg-background text-text-primary border border-border font-body text-body-md placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                   />
                 </div>
@@ -118,16 +122,22 @@
                   <label for="admin-password" class="font-label text-label-md text-text-primary">
                     Kata Sandi <span class="text-error" aria-hidden="true">*</span>
                   </label>
-                  <a href="#bantuan" class="font-label text-label-sm text-primary hover:underline">Lupa kata sandi?</a>
+                  <button
+                    type="button"
+                    @click="showForgotPasswordModal = true"
+                    class="font-label text-label-sm text-primary hover:underline cursor-pointer"
+                  >
+                    Lupa kata sandi?
+                  </button>
                 </div>
                 <div class="relative">
                   <Lock :size="16" class="text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input 
-                    id="admin-password" 
-                    v-model="password" 
-                    :type="showPassword ? 'text' : 'password'" 
-                    required 
-                    placeholder="Masukkan kata sandi" 
+                  <input
+                    id="admin-password"
+                    v-model="password"
+                    :type="showPassword ? 'text' : 'password'"
+                    required
+                    placeholder="Masukkan kata sandi"
                     class="w-full pl-10 pr-10 py-2.5 rounded-md bg-background text-text-primary border border-border font-body text-body-md placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                   />
                   <button type="button" @click="showPassword = !showPassword" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer">
@@ -137,8 +147,15 @@
                 <span v-if="passwordError" class="font-body text-label-sm text-error">{{ passwordError }}</span>
               </div>
 
-              <div v-if="loginError" class="p-3 rounded-lg bg-error/10 text-error text-body-sm">
-                {{ loginError }}
+              <div v-if="loginError" class="p-3 rounded-lg bg-error/10 text-error text-body-sm flex flex-col gap-1.5">
+                <span>{{ loginError }}</span>
+                <button
+                  type="button"
+                  @click="showForgotPasswordModal = true"
+                  class="text-left font-label text-label-sm underline hover:opacity-80 w-fit cursor-pointer"
+                >
+                  Lihat info bantuan admin
+                </button>
               </div>
 
               <div class="flex items-center justify-between gap-2 pt-1">
@@ -148,8 +165,8 @@
                 </label>
               </div>
 
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 :disabled="isLoading"
                 class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-primary text-on-primary shadow-sm hover:opacity-95 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-all cursor-pointer disabled:opacity-50"
               >
@@ -159,7 +176,7 @@
               </button>
             </form>
 
-            <div class="pt-4 border-t border-border flex items-center justify-between gap-2 text-body-sm text-text-secondary">
+            <div v-if="false" class="pt-4 border-t border-border flex items-center justify-between gap-2 text-body-sm text-text-secondary">
               <span>Bukan administrator sistem?</span>
               <router-link to="/login" class="font-label text-label-sm text-primary hover:underline">
                 Masuk sebagai Pengguna Sekolah
@@ -169,6 +186,32 @@
         </section>
       </div>
     </main>
+
+    <!-- Popup Lupa Kata Sandi -->
+    <div
+      v-if="showForgotPasswordModal"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      @click.self="showForgotPasswordModal = false"
+    >
+      <div class="bg-surface border border-border rounded-xl w-full max-w-sm shadow-xl p-6 space-y-4">
+        <div class="space-y-1.5">
+          <h3 class="font-headline text-base font-bold text-text-primary">Lupa Kata Sandi?</h3>
+          <p class="font-body text-body-sm text-text-secondary leading-relaxed">
+            Untuk reset kata sandi akun administrator, silakan hubungi
+            <span class="font-semibold text-text-primary">Super Admin</span> atau tim admin sistem SIMS.
+          </p>
+        </div>
+        <div class="flex justify-end pt-1">
+          <button
+            type="button"
+            @click="showForgotPasswordModal = false"
+            class="px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-sm hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            Mengerti
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -176,9 +219,9 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
-import { 
-  Terminal, Inbox, Building2, SlidersHorizontal, 
-  Mail, Lock, Eye, LogIn, CheckCircle2, ArrowLeft 
+import {
+  Terminal, Inbox, Building2, SlidersHorizontal,
+  Mail, Lock, Eye, LogIn, CheckCircle2, ArrowLeft
 } from '@lucide/vue'
 
 const router = useRouter()
@@ -188,6 +231,7 @@ const email = ref('')
 const password = ref('')
 const rememberMe = ref(true)
 const showPassword = ref(false)
+const showForgotPasswordModal = ref(false)
 
 const emailError = ref('')
 const passwordError = ref('')
@@ -226,7 +270,7 @@ const handleLogin = async () => {
       router.replace('/dashboard')
     }, 800)
   } else {
-    loginError.value = result.message || 'Username atau password salah.'
+    loginError.value = 'Username atau kata sandi salah. Jika lupa kata sandi, silakan hubungi admin.'
   }
 }
 </script>
