@@ -1,25 +1,25 @@
 <template>
   <AdminLayout pageTitle="Kelola FAQ Landing Page">
     <div class="space-y-6">
-      <div class="bg-surface rounded-xl border border-border p-6 shadow-sm flex items-center justify-between">
+      <div class="bg-surface rounded-xl border border-border p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="font-headline text-title-lg text-text-primary">Daftar Pertanyaan Umum (FAQ)</h3>
           <p class="text-body-sm text-text-secondary">Kelola pertanyaan yang tampil di halaman depan landing page SIMS.</p>
         </div>
-        <button @click="addFaq" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+        <button @click="addFaq" class="px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors shrink-0">
           Tambah FAQ Baru
         </button>
       </div>
 
       <div class="space-y-4">
-        <div v-for="(faq, index) in faqList" :key="index" class="bg-surface rounded-xl border border-border p-6 shadow-sm flex items-start justify-between">
+        <div v-for="(faq, index) in faqList" :key="index" class="bg-surface rounded-xl border border-border p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div class="space-y-1">
             <h4 class="font-headline text-title-md text-text-primary">{{ faq.pertanyaan }}</h4>
             <p class="text-body-sm text-text-secondary">{{ faq.jawaban }}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button @click="editFaq(faq)" class="px-3 py-1.5 bg-surface-subtle text-text-primary rounded-lg text-xs font-medium hover:bg-border transition-colors">Edit</button>
-            <button @click="deleteFaq(index)" class="px-3 py-1.5 bg-error/10 text-error rounded-lg text-xs font-medium hover:bg-error/20 transition-colors">Hapus</button>
+            <button @click="deleteFaq(index)" class="px-3 py-1.5 bg-error-soft text-on-error-soft rounded-lg text-xs font-medium hover:bg-error hover:text-on-error transition-colors">Hapus</button>
           </div>
         </div>
       </div>
