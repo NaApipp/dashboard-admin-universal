@@ -2,14 +2,14 @@
   <AdminLayout pageTitle="Ringkasan Dasbor Sistem">
     <div class="space-y-6">
       <!-- Error Banner -->
-      <div v-if="errorMessage" class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm flex items-center justify-between">
+      <div v-if="errorMessage" class="p-4 rounded-xl bg-error-soft border border-error/20 text-on-error-soft text-sm flex items-center justify-between gap-3">
         <span>{{ errorMessage }}</span>
-        <button @click="errorMessage = ''" class="font-bold">&times;</button>
+        <button @click="errorMessage = ''" class="font-bold shrink-0">&times;</button>
       </div>
 
       <!-- Stats Grid (3 columns) -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-surface p-6 rounded-xl border border-border shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div class="bg-surface p-5 sm:p-6 rounded-xl border border-border shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <span class="text-text-secondary text-sm font-medium">Total Mitra Sekolah</span>
             <div class="p-2 rounded-lg bg-primary-soft text-primary">
@@ -22,7 +22,7 @@
           </div>
         </div>
 
-        <div class="bg-surface p-6 rounded-xl border border-border shadow-sm">
+        <div class="bg-surface p-5 sm:p-6 rounded-xl border border-border shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <span class="text-text-secondary text-sm font-medium">Konsultasi Masuk</span>
             <div class="p-2 rounded-lg bg-accent-soft text-on-accent-soft">
@@ -35,7 +35,7 @@
           </div>
         </div>
 
-        <div class="bg-surface p-6 rounded-xl border border-border shadow-sm">
+        <div class="bg-surface p-5 sm:p-6 rounded-xl border border-border shadow-sm sm:col-span-2 lg:col-span-1">
           <div class="flex items-center justify-between mb-4">
             <span class="text-text-secondary text-sm font-medium">Invois Belum Lunas</span>
             <div class="p-2 rounded-lg bg-warning-soft text-on-warning-soft">
@@ -50,25 +50,25 @@
       </div>
 
       <!-- Recent Activity & Quick Actions -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 bg-surface rounded-xl border border-border p-6 shadow-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div class="lg:col-span-2 bg-surface rounded-xl border border-border p-4 sm:p-6 shadow-sm">
           <h3 class="font-headline text-title-lg text-text-primary mb-4">Aktivitas Sistem Terbaru (Sekolah Mitra)</h3>
           <div class="space-y-4">
-            <div v-for="(sch, idx) in recentSchools" :key="idx" class="flex items-start gap-4 pb-4 border-b border-border last:border-0 last:pb-0">
-              <div class="w-10 h-10 rounded-full bg-surface-subtle flex items-center justify-center text-primary shrink-0">
+            <div v-for="(sch, idx) in recentSchools" :key="idx" class="flex items-start gap-3 sm:gap-4 pb-4 border-b border-border last:border-0 last:pb-0">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-subtle flex items-center justify-center text-primary shrink-0">
                 <Building2 :size="18" />
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium text-text-primary">{{ sch.name || sch.namaSekolah || sch.schoolName || '-' }}</p>
-                <p class="text-xs text-text-secondary">{{ sch.address || sch.npsn || '-' }} • Jenjang: {{ sch.level || sch.jenjang || '-' }}</p>
+                <p class="text-sm font-medium text-text-primary truncate">{{ sch.name || sch.namaSekolah || sch.schoolName || '-' }}</p>
+                <p class="text-xs text-text-secondary truncate">{{ sch.address || sch.npsn || '-' }} • Jenjang: {{ sch.level || sch.jenjang || '-' }}</p>
               </div>
-              <span class="text-xs text-text-muted font-mono">{{ formatDate(sch.createdAt || sch.date) }}</span>
+              <span class="text-xs text-text-muted font-mono shrink-0">{{ formatDate(sch.createdAt || sch.date) }}</span>
             </div>
             <div v-if="recentSchools.length === 0" class="text-xs text-text-secondary text-center py-4">Tidak ada data sekolah terbaru.</div>
           </div>
         </div>
 
-        <div class="bg-surface rounded-xl border border-border p-6 shadow-sm flex flex-col justify-between">
+        <div class="bg-surface rounded-xl border border-border p-4 sm:p-6 shadow-sm flex flex-col justify-between">
           <div>
             <h3 class="font-headline text-title-lg text-text-primary mb-4">Pintasan Cepat</h3>
             <div class="space-y-3">
