@@ -39,8 +39,8 @@
         <aside class="lg:col-span-5 bg-secondary text-on-secondary p-5 sm:p-6 lg:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-border/15">
           <div class="flex flex-col gap-6">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-accent text-on-accent flex items-center justify-center shadow-sm shrink-0">
-                <Terminal :size="20" />
+              <div class="w-10 h-10 rounded-xl text-on-accent flex items-center justify-center shadow-sm shrink-0 overflow-hidden p-1">
+                <img src="/sims-app-icon.png" alt="SIMS Icon" class="w-full h-full object-contain">
               </div>
               <div>
                 <p class="font-headline text-title-md text-on-secondary leading-tight">SIMS System Console</p>
